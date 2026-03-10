@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" width="400" height="120">
+  <rect width="400" height="120" fill="#ffffff" rx="4"/>
+  <text x="200" y="45" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-weight="bold" fill="#1a1a5e" text-anchor="middle">Alfred P. Sloan</text>
+  <text x="200" y="72" font-family="Georgia, 'Times New Roman', serif" font-size="18" fill="#1a1a5e" text-anchor="middle">Foundation</text>
+  <line x1="80" y1="90" x2="320" y2="90" stroke="#1a1a5e" stroke-width="1.5"/>
+</svg>

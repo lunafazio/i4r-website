@@ -1,0 +1,63 @@
+export interface Paper {
+  number: number
+  title: string
+  authors: string
+  repecUrl?: string
+  date?: string
+  category?: string
+}
+
+export interface BlogPost {
+  slug: string
+  title: string
+  date: string
+  author: string
+  category: string
+  excerpt: string
+  content: string
+  featuredImage?: string
+}
+
+export interface TeamMember {
+  name: string
+  title: string
+  institution: string
+  url?: string
+}
+
+export interface Fellow {
+  name: string
+  institution: string
+  url?: string
+}
+
+export interface GameEvent {
+  id: string
+  title: string
+  date: string
+  endDate?: string
+  location: string
+  organizers: string
+  deadline?: string
+  registrationUrl?: string
+  status: "upcoming" | "past"
+  description: string
+}
+
+export interface NavItem {
+  label: string
+  href: string
+}
+
+export interface Sponsor {
+  name: string
+  logoUrl: string
+  url: string
+}
+
+export interface Tool {
+  title: string
+  description: string
+  url: string
+  category: string
+}
