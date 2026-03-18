@@ -4,7 +4,7 @@ import Link from "next/link"
 interface ButtonProps {
   children: React.ReactNode
   href?: string
-  variant?: "primary" | "secondary" | "outline" | "ghost"
+  variant?: "primary" | "secondary" | "outline" | "outline-light" | "ghost"
   size?: "sm" | "md" | "lg"
   className?: string
   type?: "button" | "submit"
@@ -31,6 +31,7 @@ export function Button({
     primary: "bg-orange text-white hover:bg-orange-dark",
     secondary: "bg-charcoal text-white hover:bg-slate",
     outline: "border-2 border-orange text-orange hover:bg-orange hover:text-white",
+    "outline-light": "border-2 border-white/60 text-white hover:bg-white/10 hover:border-white",
     ghost: "text-orange hover:bg-orange-light",
   }
 

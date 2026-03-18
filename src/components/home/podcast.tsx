@@ -22,7 +22,7 @@ export function Podcast() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Button
               href="https://open.spotify.com/show/yourshow"
-              variant="secondary"
+              variant="primary"
               size="sm"
               external
             >
@@ -33,7 +33,7 @@ export function Podcast() {
             </Button>
             <Button
               href="https://www.youtube.com/@i4replication"
-              variant="outline"
+              variant="primary"
               size="sm"
               external
             >
