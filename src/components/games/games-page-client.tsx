@@ -4,13 +4,13 @@ import { useState, useMemo } from "react"
 import { Section } from "@/components/layout/section"
 import { Tabs } from "@/components/ui/tabs"
 import { EventCard } from "@/components/games/event-card"
-import { events } from "@/data/events"
+import { GameEvent } from "@/types"
 
-export default function GamesPage() {
+export function GamesPageClient({ events }: { events: GameEvent[] }) {
   const [tab, setTab] = useState("Upcoming")
 
-  const upcoming = useMemo(() => events.filter((e) => e.status === "upcoming"), [])
-  const past = useMemo(() => events.filter((e) => e.status === "past"), [])
+  const upcoming = useMemo(() => events.filter((e) => e.status === "upcoming"), [events])
+  const past = useMemo(() => events.filter((e) => e.status === "past"), [events])
   const displayed = tab === "Upcoming" ? upcoming : past
 
   return (
@@ -25,11 +25,7 @@ export default function GamesPage() {
 
       <Section>
         <div className="mb-8">
-          <Tabs
-            tabs={["Upcoming", "Past"]}
-            active={tab}
-            onChange={setTab}
-          />
+          <Tabs tabs={["Upcoming", "Past"]} active={tab} onChange={setTab} />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {displayed.map((event) => (

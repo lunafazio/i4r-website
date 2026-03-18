@@ -1,7 +1,8 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
-  /* config options here */
-};
+  // Required for Sanity Studio embedded in Next.js
+  // see https://www.sanity.io/docs/next-js
+}
 
-export default nextConfig;
+export default nextConfig

@@ -1,0 +1,92 @@
+import { groq } from "next-sanity"
+
+export const ALL_POSTS = groq`
+  *[_type == "blogPost"] | order(date desc) {
+    slug,
+    title,
+    date,
+    author,
+    category,
+    excerpt,
+    featuredImage
+  }
+`
+
+export const POST_BY_SLUG = groq`
+  *[_type == "blogPost" && slug.current == $slug][0] {
+    slug,
+    title,
+    date,
+    author,
+    category,
+    excerpt,
+    featuredImage,
+    legacyContent,
+    body
+  }
+`
+
+export const POST_SLUGS = groq`
+  *[_type == "blogPost"] { "slug": slug.current }
+`
+
+export const LATEST_POSTS = groq`
+  *[_type == "blogPost"] | order(date desc) [0..2] {
+    slug,
+    title,
+    date,
+    author,
+    category,
+    excerpt,
+    featuredImage
+  }
+`
+
+export const ALL_PAPERS = groq`
+  *[_type == "paper"] | order(number desc) {
+    number,
+    title,
+    authors,
+    repecUrl
+  }
+`
+
+export const ALL_EVENTS = groq`
+  *[_type == "gameEvent"] {
+    "id": _id,
+    title,
+    date,
+    location,
+    organizers,
+    deadline,
+    registrationUrl,
+    status,
+    description
+  }
+`
+
+export const TEAM_BY_ROLE = groq`
+  *[_type == "teamMember"] | order(order asc) {
+    name,
+    role,
+    jobTitle,
+    institution,
+    url
+  }
+`
+
+export const ALL_FELLOWS = groq`
+  *[_type == "fellow"] | order(name asc) {
+    name,
+    institution,
+    url
+  }
+`
+
+export const ABOUT_PAGE = groq`
+  *[_type == "aboutPage"][0] {
+    mainHeading,
+    introParagraph,
+    secondaryParagraph
+  }
+`

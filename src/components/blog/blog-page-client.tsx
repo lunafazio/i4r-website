@@ -5,23 +5,32 @@ import { Section } from "@/components/layout/section"
 import { PostCard } from "@/components/blog/post-card"
 import { CategoryFilter } from "@/components/blog/category-filter"
 import { Pagination } from "@/components/ui/pagination"
-import { blogPosts } from "@/data/blog-posts"
+
+interface Post {
+  slug: { current: string }
+  title: string
+  date: string
+  author: string
+  category: string
+  excerpt: string
+  featuredImage?: string
+}
 
 const POSTS_PER_PAGE = 9
 
-export default function BlogPage() {
+export function BlogPageClient({ posts }: { posts: Post[] }) {
   const [activeCategory, setActiveCategory] = useState("All")
   const [currentPage, setCurrentPage] = useState(1)
 
   const categories = useMemo(() => {
-    const cats = Array.from(new Set(blogPosts.map((p) => p.category)))
+    const cats = Array.from(new Set(posts.map((p) => p.category)))
     return ["All", ...cats]
-  }, [])
+  }, [posts])
 
   const filtered = useMemo(() => {
-    if (activeCategory === "All") return blogPosts
-    return blogPosts.filter((p) => p.category === activeCategory)
-  }, [activeCategory])
+    if (activeCategory === "All") return posts
+    return posts.filter((p) => p.category === activeCategory)
+  }, [activeCategory, posts])
 
   const totalPages = Math.ceil(filtered.length / POSTS_PER_PAGE)
   const paginated = filtered.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE)
@@ -33,6 +42,18 @@ export default function BlogPage() {
     setActiveCategory(cat)
     setCurrentPage(1)
   }
+
+  // Normalize post shape to match PostCard's expected interface
+  const normalize = (post: Post) => ({
+    slug: post.slug.current,
+    title: post.title,
+    date: post.date,
+    author: post.author,
+    category: post.category,
+    excerpt: post.excerpt,
+    featuredImage: post.featuredImage,
+    content: "",
+  })
 
   return (
     <>
@@ -49,12 +70,12 @@ export default function BlogPage() {
       <Section>
         {featured && (
           <div className="mb-12">
-            <PostCard post={featured} featured />
+            <PostCard post={normalize(featured)} featured />
           </div>
         )}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {remaining.map((post) => (
-            <PostCard key={post.slug} post={post} />
+            <PostCard key={post.slug.current} post={normalize(post)} />
           ))}
         </div>
         {totalPages > 1 && (

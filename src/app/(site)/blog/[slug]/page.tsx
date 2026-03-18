@@ -1,32 +1,56 @@
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { PortableText } from "@portabletext/react"
 import { Section } from "@/components/layout/section"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { blogPosts } from "@/data/blog-posts"
+import { sanityFetch } from "@/sanity/lib/client"
+import { POST_BY_SLUG, POST_SLUGS } from "@/sanity/lib/queries"
 import { formatDate } from "@/lib/utils"
+
+interface Post {
+  slug: { current: string }
+  title: string
+  date: string
+  author: string
+  category: string
+  excerpt: string
+  featuredImage?: string
+  legacyContent?: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  body?: any[]
+}
 
 interface Props {
   params: Promise<{ slug: string }>
 }
 
 export async function generateStaticParams() {
-  return blogPosts.map((post) => ({ slug: post.slug }))
+  const slugs = await sanityFetch<{ slug: string }[]>({
+    query: POST_SLUGS,
+    revalidate: 0,
+  })
+  return slugs.map((s) => ({ slug: s.slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const post = blogPosts.find((p) => p.slug === slug)
+  const post = await sanityFetch<Post | null>({
+    query: POST_BY_SLUG,
+    params: { slug },
+    tags: ["blogPost"],
+  })
   if (!post) return {}
-  return {
-    title: post.title,
-    description: post.excerpt,
-  }
+  return { title: post.title, description: post.excerpt }
 }
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params
-  const post = blogPosts.find((p) => p.slug === slug)
+  const post = await sanityFetch<Post | null>({
+    query: POST_BY_SLUG,
+    params: { slug },
+    tags: ["blogPost"],
+  })
 
   if (!post) notFound()
 
@@ -46,7 +70,13 @@ export default async function BlogPostPage({ params }: Props) {
       </Section>
 
       <Section>
-        <div className="max-w-3xl prose" dangerouslySetInnerHTML={{ __html: post.content }} />
+        <div className="max-w-3xl prose">
+          {post.body && post.body.length > 0 ? (
+            <PortableText value={post.body} />
+          ) : (
+            <div dangerouslySetInnerHTML={{ __html: post.legacyContent ?? "" }} />
+          )}
+        </div>
       </Section>
     </>
   )

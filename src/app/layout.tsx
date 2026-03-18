@@ -1,7 +1,5 @@
 import type { Metadata } from "next"
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google"
-import { Header } from "@/components/layout/header"
-import { Footer } from "@/components/layout/footer"
 import "./globals.css"
 
 const fraunces = Fraunces({
@@ -27,18 +25,10 @@ export const metadata: Metadata = {
     "The Institute for Replication improves the credibility of science by systematically reproducing and replicating empirical research.",
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${fraunces.variable} ${plusJakarta.variable}`}>
-        <Header />
-        <main>{children}</main>
-        <Footer />
-      </body>
+      <body className={`${fraunces.variable} ${plusJakarta.variable}`}>{children}</body>
     </html>
   )
 }

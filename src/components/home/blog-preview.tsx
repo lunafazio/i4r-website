@@ -2,12 +2,22 @@ import { Section } from "@/components/layout/section"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { blogPosts } from "@/data/blog-posts"
+import { sanityFetch } from "@/sanity/lib/client"
+import { LATEST_POSTS } from "@/sanity/lib/queries"
 import { formatDate } from "@/lib/utils"
 import Link from "next/link"
 
-export function BlogPreview() {
-  const latestPosts = blogPosts.slice(0, 3)
+interface Post {
+  slug: { current: string }
+  title: string
+  date: string
+  author: string
+  category: string
+  excerpt: string
+}
+
+export async function BlogPreview() {
+  const latestPosts = await sanityFetch<Post[]>({ query: LATEST_POSTS, tags: ["blogPost"] })
 
   return (
     <Section bg="cream">
@@ -22,7 +32,7 @@ export function BlogPreview() {
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {latestPosts.map((post) => (
-          <Link key={post.slug} href={`/blog/${post.slug}`}>
+          <Link key={post.slug.current} href={`/blog/${post.slug.current}`}>
             <Card hover className="h-full flex flex-col">
               <Badge className="w-fit mb-4">{post.category}</Badge>
               <h3 className="text-lg mb-2 line-clamp-2">{post.title}</h3>

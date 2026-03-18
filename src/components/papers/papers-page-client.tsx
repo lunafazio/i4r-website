@@ -5,11 +5,11 @@ import { Section } from "@/components/layout/section"
 import { PaperFilters } from "@/components/papers/paper-filters"
 import { PaperRow } from "@/components/papers/paper-row"
 import { Pagination } from "@/components/ui/pagination"
-import { papers } from "@/data/papers"
+import { Paper } from "@/types"
 
 const PER_PAGE = 12
 
-export default function PapersPage() {
+export function PapersPageClient({ papers }: { papers: Paper[] }) {
   const [search, setSearch] = useState("")
   const [currentPage, setCurrentPage] = useState(1)
 
@@ -22,7 +22,7 @@ export default function PapersPage() {
         p.authors.toLowerCase().includes(q) ||
         String(p.number).includes(q)
     )
-  }, [search])
+  }, [search, papers])
 
   const totalPages = Math.ceil(filtered.length / PER_PAGE)
   const paginated = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE)
