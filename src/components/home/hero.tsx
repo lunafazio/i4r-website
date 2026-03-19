@@ -15,18 +15,18 @@ export function Hero() {
         <source src="/hero.mp4" type="video/mp4" />
       </video>
 
-      {/* Dark overlay */}
-      <div className="absolute inset-0 bg-charcoal/40" aria-hidden="true" />
+      {/* Dark overlay — stronger gradient for text readability */}
+      <div className="absolute inset-0 bg-gradient-to-r from-charcoal/80 via-charcoal/60 to-charcoal/40" aria-hidden="true" />
 
       {/* Content */}
       <div className="relative z-10 mx-auto w-full max-w-6xl px-6 md:px-10 py-28 md:py-36 animate-[hero-fade-in_1s_ease-out]">
         <div className="max-w-3xl">
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.4)]">
             Institute for
             <br />
-            <span className="text-orange">Replication</span>
+            <span className="text-orange drop-shadow-[0_2px_8px_rgba(255,121,63,0.3)]">Replication</span>
           </h1>
-          <p className="mt-6 text-lg md:text-xl text-white/70 max-w-2xl leading-relaxed">
+          <p className="mt-6 text-lg md:text-xl text-white/90 max-w-2xl leading-relaxed drop-shadow-[0_1px_4px_rgba(0,0,0,0.3)]">
             Improving the credibility of science by systematically reproducing and
             replicating important empirical research in the social sciences.
           </p>
