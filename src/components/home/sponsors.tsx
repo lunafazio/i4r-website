@@ -23,7 +23,7 @@ export function Sponsors() {
             <img
               src={sponsor.logoUrl}
               alt={sponsor.name}
-              className="h-12 md:h-16 w-auto object-contain"
+              className="h-12 md:h-16 max-w-[200px] md:max-w-[240px] w-auto object-contain"
             />
           </a>
         ))}
