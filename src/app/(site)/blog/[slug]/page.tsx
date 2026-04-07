@@ -88,7 +88,7 @@ export default async function BlogPostPage({ params }: Props) {
       )}
 
       <Section>
-        <div className="max-w-3xl prose">
+        <div className="max-w-3xl mx-auto prose">
           {post.body && post.body.length > 0 ? (
             <PortableText value={post.body} />
           ) : (
