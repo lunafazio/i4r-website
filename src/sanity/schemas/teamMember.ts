@@ -16,6 +16,7 @@ export const teamMember = defineType({
     defineField({ name: "jobTitle", title: "Job Title", type: "string" }),
     defineField({ name: "institution", title: "Institution", type: "string" }),
     defineField({ name: "url", title: "Profile URL", type: "url" }),
+    defineField({ name: "photo", title: "Photo URL", type: "url" }),
     defineField({ name: "order", title: "Sort Order", type: "number" }),
   ],
   orderings: [{ title: "Order", name: "orderAsc", by: [{ field: "order", direction: "asc" }] }],

@@ -23,6 +23,7 @@ export interface TeamMember {
   title: string
   institution: string
   url?: string
+  photo?: string
 }
 
 export interface Fellow {

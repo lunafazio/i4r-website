@@ -9,8 +9,14 @@ import { GameEvent } from "@/types"
 export function GamesPageClient({ events }: { events: GameEvent[] }) {
   const [tab, setTab] = useState("Upcoming")
 
-  const upcoming = useMemo(() => events.filter((e) => e.status === "upcoming"), [events])
-  const past = useMemo(() => events.filter((e) => e.status === "past"), [events])
+  const upcoming = useMemo(
+    () => events.filter((e) => e.status === "upcoming").sort((a, b) => a.date.localeCompare(b.date)),
+    [events]
+  )
+  const past = useMemo(
+    () => events.filter((e) => e.status === "past").sort((a, b) => b.date.localeCompare(a.date)),
+    [events]
+  )
   const displayed = tab === "Upcoming" ? upcoming : past
 
   return (

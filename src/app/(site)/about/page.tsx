@@ -18,6 +18,7 @@ interface SanityTeamMember {
   jobTitle: string
   institution: string
   url?: string
+  photo?: string
 }
 
 interface SanityFellow {
@@ -41,15 +42,15 @@ export default async function AboutPage() {
 
   const leadership = teamMembers
     .filter((m) => m.role === "leadership")
-    .map((m) => ({ name: m.name, title: m.jobTitle, institution: m.institution, url: m.url }))
+    .map((m) => ({ name: m.name, title: m.jobTitle, institution: m.institution, url: m.url, photo: m.photo }))
 
   const board = teamMembers
     .filter((m) => m.role === "board")
-    .map((m) => ({ name: m.name, title: m.jobTitle, institution: m.institution, url: m.url }))
+    .map((m) => ({ name: m.name, title: m.jobTitle, institution: m.institution, url: m.url, photo: m.photo }))
 
   const scientists = teamMembers
     .filter((m) => m.role === "scientist")
-    .map((m) => ({ name: m.name, title: m.jobTitle, institution: m.institution, url: m.url }))
+    .map((m) => ({ name: m.name, title: m.jobTitle, institution: m.institution, url: m.url, photo: m.photo }))
 
   const mainHeading = aboutData?.mainHeading ?? "About I4R"
   const introParagraph =

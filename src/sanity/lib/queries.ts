@@ -52,7 +52,7 @@ export const ALL_PAPERS = groq`
 `
 
 export const ALL_EVENTS = groq`
-  *[_type == "gameEvent"] {
+  *[_type == "gameEvent"] | order(date desc) {
     "id": _id,
     title,
     date,
@@ -71,7 +71,8 @@ export const TEAM_BY_ROLE = groq`
     role,
     jobTitle,
     institution,
-    url
+    url,
+    photo
   }
 `
 
