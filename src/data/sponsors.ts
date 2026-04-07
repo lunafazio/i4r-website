@@ -12,8 +12,8 @@ export const sponsors: Sponsor[] = [
     url: "https://sloan.org/",
   },
   {
-    name: "Open Philanthropy",
-    logoUrl: "/sponsors/open-philanthropy.svg",
-    url: "https://www.openphilanthropy.org/",
+    name: "Coefficient Giving",
+    logoUrl: "/sponsors/coefficient.svg",
+    url: "https://coefficientgiving.org/",
   },
 ]
