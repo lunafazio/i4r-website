@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { PortableText } from "@portabletext/react"
+import Image from "next/image"
 import { Section } from "@/components/layout/section"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -68,6 +69,23 @@ export default async function BlogPostPage({ params }: Props) {
           </p>
         </div>
       </Section>
+
+      {post.featuredImage && (
+        <Section className="pt-0 pb-0">
+          <div className="max-w-3xl">
+            <div className="relative w-full aspect-[2/1] rounded-xl overflow-hidden">
+              <Image
+                src={post.featuredImage}
+                alt={post.title}
+                fill
+                className="object-cover"
+                sizes="(max-width: 768px) 100vw, 768px"
+                priority
+              />
+            </div>
+          </div>
+        </Section>
+      )}
 
       <Section>
         <div className="max-w-3xl prose">

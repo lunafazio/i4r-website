@@ -1,8 +1,15 @@
 import type { NextConfig } from "next"
 
 const nextConfig: NextConfig = {
-  // Required for Sanity Studio embedded in Next.js
-  // see https://www.sanity.io/docs/next-js
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "i4replication.org",
+        pathname: "/wp-content/uploads/**",
+      },
+    ],
+  },
 }
 
 export default nextConfig

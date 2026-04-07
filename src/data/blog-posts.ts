@@ -2,6 +2,145 @@ import { BlogPost } from "@/types"
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "the-ai-replication-engine-new-experiments-new-results-and-the-road-to-beta",
+    title: "The AI Replication Engine: New Experiments, New Results, and the Road to Beta",
+    date: "2026-03-30",
+    author: "Bruno Barbarioli",
+    category: "News",
+    excerpt: "When we first introduced the AI Replication Engine in November 2025, the goal was to build a system that could help automate research verification at scale. This update covers broader experiments, clearer benchmarks, and a shorter path to a usable public tool.",
+    featuredImage: "",
+    content: `<p>When we first introduced the AI Replication Engine in November 2025 (<a href="https://i4replication.org/%F0%9F%A7%A0-the-ai-replication-engine-automating-research-verification/">blog</a>), the goal was to build a system that could help automate research verification at scale. In February 2026 (<a href="https://i4replication.org/the-ai-replication-engine-first-experiments-and-whats-next/">blog</a>), we shared the first benchmark results and showed that autonomous replication was already possible on a real paper with strong performance. This update is the next step in that sequence: broader experiments, clearer benchmarks, and a shorter path from proof of concept to a usable public tool.</p>
+
+<p>What is new now is not just that the system can rerun a replication package. We are expanding the test suite across more papers, more tasks, and more models, with the aim of evaluating the full workflow rather than a single successful run. That means testing not only computational reproducibility, but also the parts of the process that matter for real verification work: catching coding mistakes, handling messy documentation, and checking whether results remain stable under reasonable alternatives.</p>
+
+<p>The newest experimental results are encouraging. Across seven new test sets, the Engine earned Gold on every run. Four test sets achieved perfect scores, and the remaining three still cleared 95 percent. Average performance across the seven runs was 98.2 percent, with completion times between 1.9 and 2.8 minutes. Taken together, these results suggest that the Engine is moving from an impressive one-off replication toward a system that performs consistently across a broader benchmark.</p>
+
+<h3>Newest results</h3>
+
+<table>
+<thead><tr><th>Test set</th><th>Grade</th><th>Score</th><th>Matches</th><th>Time</th></tr></thead>
+<tbody>
+<tr><td>10001</td><td>Gold</td><td>97.3%</td><td>126/130</td><td>2.8 min</td></tr>
+<tr><td>10010</td><td>Gold</td><td>100.0%</td><td>60/60</td><td>2.1 min</td></tr>
+<tr><td>10011</td><td>Gold</td><td>95.0%</td><td>66/70</td><td>2.0 min</td></tr>
+<tr><td>10090</td><td>Gold</td><td>100.0%</td><td>188/188</td><td>2.8 min</td></tr>
+<tr><td>10166</td><td>Gold</td><td>100.0%</td><td>45/45</td><td>2.6 min</td></tr>
+<tr><td>10167</td><td>Gold</td><td>95.1%</td><td>58/61</td><td>1.9 min</td></tr>
+<tr><td>10177</td><td>Gold</td><td>100.0%</td><td>128/128</td><td>1.9 min</td></tr>
+</tbody>
+</table>
+
+<p><em>These seven runs all landed in the Gold tier, with four perfect matches and the slowest run still finishing in under three minutes.</em></p>
+
+<h3>Project timeline</h3>
+
+<ul>
+<li><strong>November 25, 2025:</strong> First blog post published, introducing the AI Replication Engine and its three-agent architecture.</li>
+<li><strong>February 11, 2026:</strong> Second blog post published, reporting the first benchmark results and outlining the scaling plan.</li>
+<li><strong>April\u2013May 2026:</strong> Large-scale experiments underway.</li>
+<li><strong>Mid-May 2026:</strong> EMNLP paper submission.</li>
+<li><strong>June 1, 2026:</strong> Beta version released on the website.</li>
+</ul>
+
+<p>This is the transition point for the project. The first phase was about defining the architecture. The second was about showing that the Engine could deliver strong replication performance on a real task. The current phase is about systematic evaluation and scaling: understanding where the system already works reliably, where it still fails, and what is needed to make it genuinely useful for journals, researchers, and research organizations.</p>
+
+<p>That is why this stage is less about a single demo and more about infrastructure. If the Engine continues to perform at this level across a larger and more varied benchmark, it will become much easier to imagine a practical verification workflow that combines fast automated checks with targeted human oversight. The next few months should tell us how close that vision really is.</p>`,
+  },
+  {
+    slug: "the-future-of-roi-based-philanthropy-in-the-age-of-ai",
+    title: "The Future of ROI-Based Philanthropy in the Age of AI",
+    date: "2026-03-25",
+    author: "Juan Posada Aparicio",
+    category: "Research",
+    excerpt: "ROI-based philanthropy is entering a new phase. For a long time, the basic playbook was simple enough to feel sturdy: find a study with a promising result, use the reported effect size to estimate social benefit, compare that benefit to cost.",
+    featuredImage: "",
+    content: `<p>ROI-based philanthropy is entering a new phase. For a long time, the basic playbook was simple enough to feel sturdy: find a study with a promising result, use the reported effect size to estimate social benefit, compare that benefit to cost, and let the result help shape funding decisions. That model did something important. It gave philanthropy a way to be more disciplined, more evidence-oriented, and less vulnerable to gut feelings, polished storytelling, or whatever issue happened to be attracting the most attention at the moment.</p>
+
+<p>But that model is starting to wobble. Much of philanthropic ROI still depends on published estimates that were never meant to carry quite this much weight, and now AI is making it dramatically easier to scan papers, summarize results, compare interventions, and turn all of that into polished funding proposals. That is genuinely useful, but it also creates a new kind of risk. If philanthropy uses AI to speed up proposal formation without improving how it checks the evidence underneath, it is not necessarily becoming smarter. It may simply be getting faster at sounding confident.</p>
+
+<h3>1. The old model worked \u2013 until it didn\u2019t</h3>
+
+<p>The older version of ROI-based giving treated research as a source of usable numbers. A paper would report that a program raised earnings, improved test scores, or changed long-run outcomes; a philanthropic team would plug that estimate into a model; and out would come an expected social return. That approach brought structure into decision-making, made opportunities easier to compare, and pushed giving in a more evidence-based direction.</p>
+
+<p>Its weakness was subtler. Over time, it encouraged people to treat a published estimate as if it were a stable fact about the world, when in reality that estimate is the product of a research design, a set of assumptions, a particular sample, a series of specification choices, and a publication process that is far from neutral.</p>
+
+<h3>2. The real problem is not uncertainty \u2013 it is hidden uncertainty</h3>
+
+<p>Published estimates are often much noisier than ROI models make them look. They carry sampling error, reflect researcher judgment calls, and may be shaped by selective reporting, publication bias, or the peculiarities of a specific context. When ROI models collapse all of that into one crisp number, they do not remove uncertainty. They bury it.</p>
+
+<h3>3. AI makes this both better and riskier</h3>
+
+<p>This is where AI changes the game. Used well, it can be an extraordinary evidence assistant. It can pull claims from papers, summarize methods, compare outcome measures, spot missing pieces in reporting, and help teams build draft proposals from far more literature than any one analyst could process alone. But speed changes the bottleneck. The central risk of AI-enabled philanthropy is not that it invents evidence out of nowhere, but that it gives weak evidence a cleaner narrative, a nicer structure, and a more persuasive tone than it deserves.</p>
+
+<h3>4. What philanthropy needs next: a replication-centered filter</h3>
+
+<p>That is why ROI-based philanthropy needs something between \u201cAI found supporting studies\u201d and \u201clet\u2019s fund this.\u201d Call it a replication-centric ROI test. At a minimum, that filter should ask: Can the core claim be reproduced? Does the result remain robust under reasonable changes? How confident should anyone be that it carries over to a different setting? Can the funder work with a range of plausible effects rather than one point estimate?</p>
+
+<h3>5. The future is probabilistic, not performative</h3>
+
+<p>Philanthropic ROI should become probabilistic by default. Instead of asking for one best estimate, teams should ask what range of impacts is actually plausible after accounting for fragility, missing evidence, and context shift. The strongest organizations in an AI proposal era will not be the ones producing the most summaries. They will be the ones using AI to widen the top of the funnel while being much stricter about what gets through the gate.</p>`,
+  },
+  {
+    slug: "conversations-on-the-future-of-replication-1-day-workshop",
+    title: "Conversations on the Future of Replication (1-day Workshop)",
+    date: "2026-03-17",
+    author: "Abel Brodeur",
+    category: "News",
+    excerpt: "Replication research has grown rapidly in recent years, but the community working on these questions remains relatively dispersed across fields. On July 18th, I4R will host a one-day workshop in Barcelona.",
+    featuredImage: "https://i4replication.org/wp-content/uploads/2026/03/ChatGPT-Image-Mar-17-2026-01_29_10-PM-1024x683.png",
+    content: `<p>Replication research has grown rapidly in recent years, but the community working on these questions remains relatively dispersed across fields. Researchers often face similar conceptual and practical challenges, yet opportunities to discuss these issues together are still limited.</p>
+
+<p>Let\u2019s try something new!</p>
+
+<p>On July 18th, the Institute for Replication will host a one-day workshop in Barcelona (our home for the summer), bringing together researchers interested in reproductions and replications across the social sciences and public health. The goal of the workshop is simple: create space for discussion, idea generation, and reflection on the evolving role of reproduction and replication.</p>
+
+<h3>A Different Kind of Workshop</h3>
+
+<p>Unlike traditional academic conferences, this workshop will not revolve around long presentations or polished papers. Instead, the format emphasizes conversation. The day will begin with lightning talks. Participants will briefly introduce themselves, their research, and any ideas related to replication that they would like to share.</p>
+
+<p>After that, the workshop will shift into a series of 30-minute discussion sessions. Participants will have the opportunity to propose a topic and guide a conversation around it. There is nothing to prepare: participants simply choose a topic they find interesting and facilitate an open discussion with the group.</p>
+
+<h3>Questions Worth Discussing</h3>
+
+<p>Participants choose the topics, but I guess the following topics will be discussed: Quality versus quantity of replications. How to scale up replication projects. How to better support replication efforts? The epistemology of replication. Incentives and credit. Funding models. Role of AI. And more (including topics that I cannot even think of right now)!</p>
+
+<p><strong>Interested in participating?</strong> Contact me (Abel Brodeur) over the next few weeks! We look forward to the discussions.</p>`,
+  },
+  {
+    slug: "assessing-research-using-error-carry-forward",
+    title: "Assessing Research Using Error Carry Forward",
+    date: "2026-03-10",
+    author: "Derek Mikola",
+    category: "Publishing",
+    excerpt: "Error carry forward is a marking scheme for multistep, complex mathematics questions, where the dependency from previous steps makes binary schemes too coarse a measure for work quality.",
+    featuredImage: "",
+    content: `<p>Error carry forward is a marking scheme for multistep, complex mathematics questions, where the dependency from previous steps makes binary (correct-incorrect) schemes too coarse a measure for work quality. The basic premise is that not all errors are equal: some errors are more costly than others. Instead of a binary marking scheme, assessors may opt to give partial marks. I propose evaluating research containing coding errors in this light.</p>
+
+<p>Research projects which contain coding errors need not be void of use but should be reviewed considering the error. Put simply, a corrected error which does not change the \u201cconclusion\u201d of the research (in a null hypothesis, statistical testing framework) is nonetheless an error. Whether the \u201cconclusion\u201d holds once correcting a coding error seems immaterial for discussing the quality of the research.</p>
+
+<p><strong>GOOD RESEARCH = GOOD IDEAS \u00d7 GOOD INGREDIENTS \u00d7 GOOD EXECUTION</strong></p>
+
+<p>I am supposing the combination of ideas, ingredients (data, literature, methods, etc.) and execution largely determine the quality of the research. Splitting along these three dimensions helps focus the conversation about coding errors. The presence of coding errors supposes improvement only through the execution: the research can be no worse when we correct coding errors.</p>
+
+<p>We must keep in mind the quality of the idea and ingredients are important. A perfect codebase cannot remedy inappropriate ingredients, an unanswerable research question or unconventional ideas. If any category is deficient, the whole research suffers.</p>
+
+<p><strong>ALL ERRORS GREAT AND SMALL</strong></p>
+
+<p>Executions thought to matter ex ante must be done correctly; everything else can be given grace. Herein lies the error carry forward marking scheme: small execution errors don\u2019t ruin the whole; only large ones do.</p>
+
+<p>Here is a motivating example from cooking: the preparation of a meal requires understanding what you are trying to cook (an idea or recipe), having ingredients and materials, and the execution. A meal can fail in many places. Yet, in my view, infrequent, simple mistakes (slightly not enough butter, incorrect portion sizes, too salty, etc.) are of lesser importance than inappropriate ingredients. We are likely to completely ruin a meal with larger errors (cooking too low a heat for twice the length, swapping fish for beef) than small execution errors.</p>
+
+<p><strong>NUANCE</strong></p>
+
+<p>Unfortunately, I have no mapping for \u201cthings which matter\u201d and those which do not. This is highly dependent on the research presented.</p>
+
+<p>One heuristic which might prove fruitful: grace should be given if the error could be mistaken for a robustness check. Examples may include: accidental but innocuous inclusion or exclusion of some observations, slight changes in the control variables, using analogous estimators.</p>
+
+<p>Additional examples where grace may be considered: unimportant variables mislabeled (but correctly constructed); differences in statistics attributable to rounding; anything outside the control of the research-producer.</p>
+
+<p>Examples where I believe grace may not be considered: substantial misrepresentations of your ingredients (like collected data, deviations in used samples, incorrect scaling and construction of interpreted variables); not following your model in estimation or in presentation.</p>`,
+  },
+  {
     slug: "what-will-the-paper-of-the-future-look-like",
     title: "What will the paper of the future look like?",
     date: "2026-03-05",

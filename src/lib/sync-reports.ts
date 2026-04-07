@@ -106,7 +106,7 @@ export async function insertNewReports(docs: SanityReportDoc[]): Promise<number>
     const batch = docs.slice(i, i + 50)
     const tx = client.transaction()
     for (const doc of batch) {
-      tx.createIfNotExists(doc)
+      tx.createOrReplace(doc)
     }
     await tx.commit()
     inserted += batch.length
