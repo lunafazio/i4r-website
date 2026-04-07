@@ -90,7 +90,10 @@ export default async function AboutPage() {
       )}
 
       <Section bg="cream">
-        <h2 className="mb-8">Fellows</h2>
+        <h2 className="mb-2">Our Contributors</h2>
+        <p className="text-muted mb-8">
+          Researchers and academics who contribute to our mission of advancing replication science
+        </p>
         <Fellows fellows={fellows} />
       </Section>
     </>
