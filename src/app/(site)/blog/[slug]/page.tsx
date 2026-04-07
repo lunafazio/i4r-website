@@ -58,7 +58,7 @@ export default async function BlogPostPage({ params }: Props) {
   return (
     <>
       <Section bg="cream" className="py-28">
-        <div className="max-w-3xl">
+        <div className="max-w-3xl mx-auto">
           <Button href="/blog" variant="ghost" size="sm" className="mb-6">
             &larr; Back to Blog
           </Button>
@@ -72,7 +72,7 @@ export default async function BlogPostPage({ params }: Props) {
 
       {post.featuredImage && (
         <Section className="pt-0 pb-0">
-          <div className="max-w-3xl">
+          <div className="max-w-3xl mx-auto">
             <div className="relative w-full aspect-[2/1] rounded-xl overflow-hidden">
               <Image
                 src={post.featuredImage}
