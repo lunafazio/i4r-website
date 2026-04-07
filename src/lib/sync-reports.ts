@@ -117,19 +117,23 @@ export async function insertNewReports(docs: SanityReportDoc[]): Promise<number>
 
 // ── Google Sheets ────────────────────────────────────────────────────────────
 
-export async function fetchAllSheetRows(): Promise<SheetRow[]> {
-  const sheetId = process.env.GOOGLE_SHEETS_ID
-  const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL
-  const key = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n")
+function getGoogleAuth() {
+  const credsJson = process.env.GOOGLE_SHEETS_CREDENTIALS
+  if (!credsJson) throw new Error("GOOGLE_SHEETS_CREDENTIALS not set")
 
-  if (!sheetId) throw new Error("GOOGLE_SHEETS_ID not set")
-  if (!email || !key) throw new Error("Google service account credentials not set")
-
-  const auth = new google.auth.JWT({
-    email,
-    key,
+  const creds = JSON.parse(credsJson) as { client_email: string; private_key: string }
+  return new google.auth.JWT({
+    email: creds.client_email,
+    key: creds.private_key,
     scopes: ["https://www.googleapis.com/auth/spreadsheets.readonly"],
   })
+}
+
+export async function fetchAllSheetRows(): Promise<SheetRow[]> {
+  const sheetId = process.env.GOOGLE_SHEETS_ID
+  if (!sheetId) throw new Error("GOOGLE_SHEETS_ID not set")
+
+  const auth = getGoogleAuth()
 
   const sheets = google.sheets({ version: "v4", auth })
   const res = await sheets.spreadsheets.values.get({
