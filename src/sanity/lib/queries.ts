@@ -83,6 +83,16 @@ export const ALL_FELLOWS = groq`
   }
 `
 
+export const ALL_REPORTS = groq`
+  *[_type == "replicationReport"] | order(title asc) {
+    title,
+    slug,
+    journal,
+    status,
+    reportUrl
+  }
+`
+
 export const ABOUT_PAGE = groq`
   *[_type == "aboutPage"][0] {
     mainHeading,

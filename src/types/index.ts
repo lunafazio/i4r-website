@@ -44,6 +44,14 @@ export interface GameEvent {
   description: string
 }
 
+export interface ReplicationReport {
+  title: string
+  slug: { current: string }
+  journal: string
+  status: string
+  reportUrl: string
+}
+
 export interface NavItem {
   label: string
   href: string

@@ -1,78 +1,131 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { usePathname } from "next/navigation"
 import { navigation } from "@/data/navigation"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const pathname = usePathname()
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20)
+    }
+    window.addEventListener("scroll", handleScroll)
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [])
 
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-border">
-      <div className="max-w-6xl mx-auto px-6 flex items-center justify-between h-18">
-        <Link href="/" className="flex items-center gap-3">
-          <span className="font-[family-name:var(--font-fraunces)] text-xl font-bold text-charcoal">
-            I4R
+    <header 
+      className={cn(
+        "sticky top-0 z-50 transition-all duration-300",
+        scrolled 
+          ? "bg-white/95 backdrop-blur-md shadow-sm py-3" 
+          : "bg-white py-5"
+      )}
+    >
+      <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between">
+        <Link href="/" className="flex items-center group">
+          <span className="font-[family-name:var(--font-fraunces)] text-4xl font-black text-charcoal tracking-tighter transition-transform group-hover:scale-105">
+            I4R<span className="text-orange">.</span>
           </span>
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden lg:flex items-center gap-8">
-          {navigation.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-sm font-medium text-slate hover:text-orange transition-colors font-[family-name:var(--font-plus-jakarta)]"
-            >
-              {item.label}
-            </Link>
-          ))}
-          <Button href="/contact" size="sm">
-            Get Involved
-          </Button>
+        <nav className="hidden lg:flex items-center gap-10">
+          {navigation.filter(item => item.label !== "Contact").map((item) => {
+            const isActive = pathname === item.href
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "relative text-lg font-semibold transition-colors font-[family-name:var(--font-plus-jakarta)] py-2",
+                  isActive 
+                    ? "text-orange" 
+                    : "text-slate hover:text-orange"
+                )}
+              >
+                {item.label}
+                <span 
+                  className={cn(
+                    "absolute bottom-0 left-0 h-0.5 bg-orange rounded-full transition-all duration-300",
+                    isActive ? "w-full opacity-100" : "w-0 opacity-0"
+                  )} 
+                />
+              </Link>
+            )
+          })}
+          <div className="ml-4">
+            <Button href="/contact" size="md">
+              Get Involved
+            </Button>
+          </div>
         </nav>
 
         {/* Mobile toggle */}
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="lg:hidden p-2 text-charcoal cursor-pointer"
+          className="lg:hidden p-2 text-charcoal cursor-pointer relative z-50 focus:outline-none"
           aria-label="Toggle menu"
         >
-          {mobileOpen ? (
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          ) : (
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          )}
+          <div className="w-6 h-5 flex flex-col justify-between overflow-hidden">
+            <span 
+              className={cn(
+                "w-full h-0.5 bg-charcoal transition-all duration-300 origin-center",
+                mobileOpen ? "rotate-45 translate-y-[9px]" : ""
+              )} 
+            />
+            <span 
+              className={cn(
+                "w-full h-0.5 bg-charcoal transition-all duration-300",
+                mobileOpen ? "opacity-0 translate-x-10" : ""
+              )} 
+            />
+            <span 
+              className={cn(
+                "w-full h-0.5 bg-charcoal transition-all duration-300 origin-center",
+                mobileOpen ? "-rotate-45 -translate-y-[9px]" : ""
+              )} 
+            />
+          </div>
         </button>
       </div>
 
       {/* Mobile menu */}
       <div
         className={cn(
-          "lg:hidden overflow-hidden transition-all duration-300 border-t border-border",
-          mobileOpen ? "max-h-96" : "max-h-0 border-t-0"
+          "fixed inset-0 bg-white z-40 transition-transform duration-500 ease-in-out lg:hidden",
+          mobileOpen ? "translate-x-0" : "translate-x-full"
         )}
       >
-        <nav className="px-6 py-4 flex flex-col gap-3 bg-white">
-          {navigation.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileOpen(false)}
-              className="text-base font-medium text-slate hover:text-orange transition-colors py-2 font-[family-name:var(--font-plus-jakarta)]"
-            >
-              {item.label}
-            </Link>
-          ))}
-          <Button href="/contact" size="sm" className="mt-2 w-fit">
-            Get Involved
-          </Button>
+        <nav className="h-full flex flex-col justify-center items-center gap-10 px-6">
+          {navigation.filter(item => item.label !== "Contact").map((item) => {
+            const isActive = pathname === item.href
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className={cn(
+                  "text-4xl font-bold transition-all duration-300 font-[family-name:var(--font-fraunces)]",
+                  isActive ? "text-orange scale-110" : "text-charcoal hover:text-orange hover:scale-105"
+                )}
+              >
+                {item.label}
+              </Link>
+            )
+          })}
+          <div className="mt-6">
+            <Button href="/contact" size="lg" onClick={() => setMobileOpen(false)}>
+              Get Involved
+            </Button>
+          </div>
         </nav>
       </div>
     </header>
