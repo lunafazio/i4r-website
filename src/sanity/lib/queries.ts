@@ -94,6 +94,35 @@ export const ALL_REPORTS = groq`
   }
 `
 
+export const ALL_PROJECTS = groq`
+  *[_type == "project"] | order(date desc) {
+    slug,
+    title,
+    date,
+    author,
+    category,
+    excerpt,
+    featuredImage
+  }
+`
+
+export const PROJECT_BY_SLUG = groq`
+  *[_type == "project" && slug.current == $slug][0] {
+    slug,
+    title,
+    date,
+    author,
+    category,
+    excerpt,
+    featuredImage,
+    body
+  }
+`
+
+export const PROJECT_SLUGS = groq`
+  *[_type == "project"] { "slug": slug.current }
+`
+
 export const ABOUT_PAGE = groq`
   *[_type == "aboutPage"][0] {
     mainHeading,

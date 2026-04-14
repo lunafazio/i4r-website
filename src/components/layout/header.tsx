@@ -32,7 +32,7 @@ export function Header() {
       <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between">
         <Link href="/" className="flex items-center group">
           <span className="font-[family-name:var(--font-fraunces)] text-4xl font-black text-charcoal tracking-tighter transition-transform group-hover:scale-105">
-            I4R<span className="text-orange">.</span>
+            I<span className="text-orange">4</span>R<span className="text-orange">.</span>
           </span>
         </Link>
 

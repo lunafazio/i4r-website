@@ -4,14 +4,13 @@ import { useState, useMemo } from "react"
 import { Section } from "@/components/layout/section"
 import { PaperFilters } from "@/components/papers/paper-filters"
 import { PaperRow } from "@/components/papers/paper-row"
-import { Pagination } from "@/components/ui/pagination"
 import { Paper } from "@/types"
 
 const PER_PAGE = 12
 
 export function PapersPageClient({ papers }: { papers: Paper[] }) {
   const [search, setSearch] = useState("")
-  const [currentPage, setCurrentPage] = useState(1)
+  const [visibleCount, setVisibleCount] = useState(PER_PAGE)
 
   const filtered = useMemo(() => {
     if (!search.trim()) return papers
@@ -24,12 +23,12 @@ export function PapersPageClient({ papers }: { papers: Paper[] }) {
     )
   }, [search, papers])
 
-  const totalPages = Math.ceil(filtered.length / PER_PAGE)
-  const paginated = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE)
+  const displayed = filtered.slice(0, visibleCount)
+  const hasMore = visibleCount < filtered.length
 
   const handleSearch = (value: string) => {
     setSearch(value)
-    setCurrentPage(1)
+    setVisibleCount(PER_PAGE)
   }
 
   return (
@@ -51,21 +50,28 @@ export function PapersPageClient({ papers }: { papers: Paper[] }) {
         />
 
         <div className="mt-8">
-          {paginated.map((paper) => (
+          {displayed.map((paper) => (
             <PaperRow key={paper.number} paper={paper} />
           ))}
         </div>
 
-        {paginated.length === 0 && (
+        {displayed.length === 0 && (
           <p className="text-center text-muted py-12">No papers matching &quot;{search}&quot;</p>
         )}
 
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-          className="mt-12"
-        />
+        {hasMore && (
+          <div className="mt-12 text-center">
+            <button
+              onClick={() => setVisibleCount((prev) => prev + PER_PAGE)}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-border text-sm font-semibold text-charcoal hover:border-orange hover:text-orange transition-colors font-[family-name:var(--font-plus-jakarta)] cursor-pointer"
+            >
+              Show more
+              <span className="text-muted font-normal">
+                ({filtered.length - visibleCount} remaining)
+              </span>
+            </button>
+          </div>
+        )}
       </Section>
     </>
   )

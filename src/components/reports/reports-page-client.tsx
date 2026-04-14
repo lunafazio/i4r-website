@@ -4,15 +4,14 @@ import { useState, useMemo } from "react"
 import { Section } from "@/components/layout/section"
 import { ReportFilters } from "@/components/reports/report-filters"
 import { ReportRow } from "@/components/reports/report-row"
-import { Pagination } from "@/components/ui/pagination"
 import { ReplicationReport } from "@/types"
 
 const PER_PAGE = 12
 
 export function ReportsPageClient({ reports }: { reports: ReplicationReport[] }) {
   const [search, setSearch] = useState("")
-  const [journal, setJournal] = useState("")
-  const [currentPage, setCurrentPage] = useState(1)
+  const [selectedJournals, setSelectedJournals] = useState<string[]>([])
+  const [visibleCount, setVisibleCount] = useState(PER_PAGE)
 
   const journals = useMemo(() => {
     const set = new Set(reports.map((r) => r.journal).filter(Boolean))
@@ -21,25 +20,27 @@ export function ReportsPageClient({ reports }: { reports: ReplicationReport[] })
 
   const filtered = useMemo(() => {
     let result = reports
-    if (journal) result = result.filter((r) => r.journal === journal)
+    if (selectedJournals.length > 0) {
+      result = result.filter((r) => selectedJournals.includes(r.journal))
+    }
     if (search.trim()) {
       const q = search.toLowerCase()
       result = result.filter((r) => r.title.toLowerCase().includes(q))
     }
     return result
-  }, [search, journal, reports])
+  }, [search, selectedJournals, reports])
 
-  const totalPages = Math.ceil(filtered.length / PER_PAGE)
-  const paginated = filtered.slice((currentPage - 1) * PER_PAGE, currentPage * PER_PAGE)
+  const displayed = filtered.slice(0, visibleCount)
+  const hasMore = visibleCount < filtered.length
 
   const handleSearch = (value: string) => {
     setSearch(value)
-    setCurrentPage(1)
+    setVisibleCount(PER_PAGE)
   }
 
-  const handleJournal = (value: string) => {
-    setJournal(value)
-    setCurrentPage(1)
+  const handleJournals = (value: string[]) => {
+    setSelectedJournals(value)
+    setVisibleCount(PER_PAGE)
   }
 
   return (
@@ -56,29 +57,36 @@ export function ReportsPageClient({ reports }: { reports: ReplicationReport[] })
         <ReportFilters
           search={search}
           onSearchChange={handleSearch}
-          journal={journal}
-          onJournalChange={handleJournal}
+          selectedJournals={selectedJournals}
+          onJournalsChange={handleJournals}
           journals={journals}
           resultCount={filtered.length}
           totalCount={reports.length}
         />
 
         <div className="mt-8">
-          {paginated.map((report) => (
+          {displayed.map((report) => (
             <ReportRow key={report.slug.current} report={report} />
           ))}
         </div>
 
-        {paginated.length === 0 && (
+        {displayed.length === 0 && (
           <p className="text-center text-muted py-12">No reports matching your filters</p>
         )}
 
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-          className="mt-12"
-        />
+        {hasMore && (
+          <div className="mt-12 text-center">
+            <button
+              onClick={() => setVisibleCount((prev) => prev + PER_PAGE)}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-border text-sm font-semibold text-charcoal hover:border-orange hover:text-orange transition-colors font-[family-name:var(--font-plus-jakarta)] cursor-pointer"
+            >
+              Show more
+              <span className="text-muted font-normal">
+                ({filtered.length - visibleCount} remaining)
+              </span>
+            </button>
+          </div>
+        )}
       </Section>
     </>
   )

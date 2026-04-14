@@ -9,7 +9,7 @@ export function Footer() {
           {/* Brand */}
           <div>
             <Link href="/" className="font-[family-name:var(--font-fraunces)] text-2xl font-bold">
-              I4R
+              I<span className="text-orange">4</span>R
             </Link>
             <p className="mt-4 text-gray-400 text-sm leading-relaxed">
               The Institute for Replication improves the credibility of science by systematically
@@ -42,12 +42,28 @@ export function Footer() {
             </h4>
             <div className="flex flex-col gap-2 text-sm text-gray-300">
               <a
-                href="https://twitter.com/Iaboratory4R"
+                href="https://x.com/I4Replication"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-white transition-colors font-[family-name:var(--font-plus-jakarta)]"
               >
                 Twitter / X
+              </a>
+              <a
+                href="https://bsky.app/profile/i4replication.bsky.social"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white transition-colors font-[family-name:var(--font-plus-jakarta)]"
+              >
+                Bluesky
+              </a>
+              <a
+                href="https://www.linkedin.com/company/institute-for-replication/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white transition-colors font-[family-name:var(--font-plus-jakarta)]"
+              >
+                LinkedIn
               </a>
               <a
                 href="https://www.youtube.com/@i4replication"

@@ -6,15 +6,15 @@ import { Badge } from "@/components/ui/badge"
 import { tools } from "@/data/tools"
 
 export const metadata: Metadata = {
-  title: "Tools",
-  description: "Replication tools and resources developed by I4R.",
+  title: "AI Engine",
+  description: "AI-powered replication tools and resources developed by I4R.",
 }
 
 export default function ToolsPage() {
   return (
     <>
       <Section bg="cream" className="py-28">
-        <h1>Tools</h1>
+        <h1>AI Engine</h1>
         <p className="mt-4 text-muted text-lg max-w-2xl">
           Resources and tools to help researchers verify, reproduce, and replicate empirical work.
         </p>

@@ -6,8 +6,11 @@ import { Tabs } from "@/components/ui/tabs"
 import { EventCard } from "@/components/games/event-card"
 import { GameEvent } from "@/types"
 
+const PER_PAGE = 6
+
 export function GamesPageClient({ events }: { events: GameEvent[] }) {
   const [tab, setTab] = useState("Upcoming")
+  const [visibleCount, setVisibleCount] = useState(PER_PAGE)
 
   const upcoming = useMemo(
     () => events.filter((e) => e.status === "upcoming").sort((a, b) => a.date.localeCompare(b.date)),
@@ -17,21 +20,33 @@ export function GamesPageClient({ events }: { events: GameEvent[] }) {
     () => events.filter((e) => e.status === "past").sort((a, b) => b.date.localeCompare(a.date)),
     [events]
   )
-  const displayed = tab === "Upcoming" ? upcoming : past
+
+  const all = tab === "Upcoming" ? upcoming : past
+  const displayed = all.slice(0, visibleCount)
+  const hasMore = visibleCount < all.length
+
+  const handleTabChange = (newTab: string) => {
+    setTab(newTab)
+    setVisibleCount(PER_PAGE)
+  }
 
   return (
     <>
       <Section bg="cream" className="py-28">
         <h1>Games & Events</h1>
         <p className="mt-4 text-muted text-lg max-w-2xl">
-          Replication games bring researchers together to reproduce and replicate influential
-          studies. Join an upcoming event or browse our track record.
+          Replication Games are one-day hackathons where researchers collaborate to reproduce and
+          verify the results of published studies to assess their reliability. They are typically
+          open to PhD students, faculty, and researchers with a PhD, who work in teams to run
+          the codes, detect coding errors, and reanalyze data or add new data. These events
+          provide a hands-on, engaging way to contribute to improving research transparency,
+          reproducibility, and scientific credibility.
         </p>
       </Section>
 
       <Section>
         <div className="mb-8">
-          <Tabs tabs={["Upcoming", "Past"]} active={tab} onChange={setTab} />
+          <Tabs tabs={["Upcoming", "Past"]} active={tab} onChange={handleTabChange} />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {displayed.map((event) => (
@@ -40,6 +55,19 @@ export function GamesPageClient({ events }: { events: GameEvent[] }) {
         </div>
         {displayed.length === 0 && (
           <p className="text-center text-muted py-12">No {tab.toLowerCase()} events at this time.</p>
+        )}
+        {hasMore && (
+          <div className="mt-12 text-center">
+            <button
+              onClick={() => setVisibleCount((prev) => prev + PER_PAGE)}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-border text-sm font-semibold text-charcoal hover:border-orange hover:text-orange transition-colors font-[family-name:var(--font-plus-jakarta)] cursor-pointer"
+            >
+              Show more
+              <span className="text-muted font-normal">
+                ({all.length - visibleCount} remaining)
+              </span>
+            </button>
+          </div>
         )}
       </Section>
     </>

@@ -6,6 +6,7 @@ export const navigation: NavItem[] = [
   { label: "Games & Events", href: "/games" },
   { label: "Reports", href: "/reports" },
   { label: "Papers", href: "/papers" },
-  { label: "Tools", href: "/tools" },
+  { label: "Projects", href: "/projects" },
+  { label: "AI Engine", href: "/tools" },
   { label: "Contact", href: "/contact" },
 ]

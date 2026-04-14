@@ -53,6 +53,16 @@ export interface ReplicationReport {
   reportUrl: string
 }
 
+export interface Project {
+  slug: string
+  title: string
+  date: string
+  author: string
+  category: string
+  excerpt: string
+  featuredImage?: string
+}
+
 export interface NavItem {
   label: string
   href: string
