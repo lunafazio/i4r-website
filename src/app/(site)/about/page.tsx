@@ -113,7 +113,7 @@ export default async function AboutPage() {
 
       {scientists.length > 0 && (
         <Section>
-          <h2 className="mb-8">Research Scientist</h2>
+          <h2 className="mb-8">Research Scientists</h2>
           <Scientists members={scientists} />
         </Section>
       )}
