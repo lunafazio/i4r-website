@@ -32,7 +32,13 @@ export const blogPost = defineType({
       },
     }),
     defineField({ name: "excerpt", title: "Excerpt", type: "text", rows: 3 }),
-    defineField({ name: "featuredImage", title: "Featured Image URL", type: "url" }),
+    defineField({
+      name: "featuredImage",
+      title: "Featured Image",
+      type: "image",
+      options: { hotspot: true },
+      fields: [defineField({ name: "alt", type: "string", title: "Alt text" })],
+    }),
     defineField({
       name: "legacyContent",
       title: "Legacy Content (HTML)",

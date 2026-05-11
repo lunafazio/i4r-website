@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@portabletext/react": "^6.0.3",
+    "@sanity/image-url": "^2.1.1",
     "@sanity/vision": "^5.16.0",
     "clsx": "^2.1.1",
     "googleapis": "^171.4.0",

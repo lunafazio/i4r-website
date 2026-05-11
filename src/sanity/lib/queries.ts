@@ -8,7 +8,7 @@ export const ALL_POSTS = groq`
     author,
     category,
     excerpt,
-    featuredImage
+    "featuredImage": featuredImage.asset->url
   }
 `
 
@@ -20,7 +20,7 @@ export const POST_BY_SLUG = groq`
     author,
     category,
     excerpt,
-    featuredImage,
+    "featuredImage": featuredImage.asset->url,
     legacyContent,
     body
   }
@@ -38,7 +38,7 @@ export const LATEST_POSTS = groq`
     author,
     category,
     excerpt,
-    featuredImage
+    "featuredImage": featuredImage.asset->url
   }
 `
 

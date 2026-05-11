@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
         hostname: "i4replication.org",
         pathname: "/wp-content/uploads/**",
       },
+      {
+        protocol: "https",
+        hostname: "cdn.sanity.io",
+      },
     ],
   },
 }

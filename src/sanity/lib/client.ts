@@ -1,4 +1,5 @@
 import { createClient } from "next-sanity"
+import imageUrlBuilder, { type SanityImageSource } from "@sanity/image-url"
 import { apiVersion, dataset, projectId } from "../env"
 
 export const client = createClient({
@@ -7,6 +8,12 @@ export const client = createClient({
   apiVersion,
   useCdn: true,
 })
+
+const builder = imageUrlBuilder(client)
+
+export function urlForImage(source: SanityImageSource) {
+  return builder.image(source)
+}
 
 export async function sanityFetch<T>({
   query,
