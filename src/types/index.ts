@@ -59,6 +59,7 @@ export interface Project {
   date: string
   author: string
   category: string
+  status?: "ongoing" | "completed"
   excerpt: string
   featuredImage?: string
 }

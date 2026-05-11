@@ -101,6 +101,7 @@ export const ALL_PROJECTS = groq`
     date,
     author,
     category,
+    status,
     excerpt,
     featuredImage
   }
@@ -113,6 +114,7 @@ export const PROJECT_BY_SLUG = groq`
     date,
     author,
     category,
+    status,
     excerpt,
     featuredImage,
     body

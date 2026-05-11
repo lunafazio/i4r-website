@@ -16,6 +16,19 @@ export const project = defineType({
     defineField({ name: "date", title: "Date", type: "date", validation: (r) => r.required() }),
     defineField({ name: "author", title: "Author", type: "string" }),
     defineField({
+      name: "status",
+      title: "Status",
+      type: "string",
+      options: {
+        list: [
+          { title: "Ongoing", value: "ongoing" },
+          { title: "Completed", value: "completed" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "ongoing",
+    }),
+    defineField({
       name: "category",
       title: "Category",
       type: "string",

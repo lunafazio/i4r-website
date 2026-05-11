@@ -11,6 +11,7 @@ interface Project {
   date: string
   author: string
   category: string
+  status?: "ongoing" | "completed"
   excerpt: string
   featuredImage?: string
 }
@@ -48,6 +49,7 @@ export function ProjectsPageClient({ projects }: { projects: Project[] }) {
     date: p.date,
     author: p.author,
     category: p.category,
+    status: p.status,
     excerpt: p.excerpt,
     featuredImage: p.featuredImage,
   })

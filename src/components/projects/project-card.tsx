@@ -10,6 +10,22 @@ interface ProjectCardProps {
   featured?: boolean
 }
 
+function StatusBadge({ status }: { status?: "ongoing" | "completed" }) {
+  if (!status) return null
+  const label = status === "ongoing" ? "Ongoing" : "Completed"
+  const classes =
+    status === "ongoing"
+      ? "bg-orange/10 text-orange border-orange/20"
+      : "bg-emerald-50 text-emerald-700 border-emerald-200"
+  return (
+    <span
+      className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${classes}`}
+    >
+      {label}
+    </span>
+  )
+}
+
 export function ProjectCard({ project, featured = false }: ProjectCardProps) {
   if (featured) {
     return (
@@ -28,7 +44,10 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
               </div>
             )}
             <div className={`p-8 ${project.featuredImage ? "md:w-1/2" : "w-full"}`}>
-              <Badge className="mb-4">{project.category}</Badge>
+              <div className="flex items-center gap-2 mb-4">
+                <Badge>{project.category}</Badge>
+                <StatusBadge status={project.status} />
+              </div>
               <h2 className="text-2xl md:text-3xl mb-4">{project.title}</h2>
               <p className="text-muted text-base leading-relaxed mb-4 line-clamp-3">{project.excerpt}</p>
               <p className="text-sm text-muted">
@@ -56,7 +75,10 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
           </div>
         )}
         <div className="p-6 flex flex-col flex-1">
-          <Badge className="w-fit mb-4">{project.category}</Badge>
+          <div className="flex items-center gap-2 mb-4">
+            <Badge>{project.category}</Badge>
+            <StatusBadge status={project.status} />
+          </div>
           <h3 className="text-lg mb-2 line-clamp-2">{project.title}</h3>
           <p className="text-muted text-sm mb-4 line-clamp-3 flex-1">{project.excerpt}</p>
           <p className="text-xs text-muted">

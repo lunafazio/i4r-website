@@ -15,6 +15,7 @@ interface Project {
   date: string
   author: string
   category: string
+  status?: "ongoing" | "completed"
   excerpt: string
   featuredImage?: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -61,7 +62,20 @@ export default async function ProjectPage({ params }: Props) {
           <Button href="/projects" variant="ghost" size="sm" className="mb-6">
             &larr; Back to Projects
           </Button>
-          {project.category && <Badge className="mb-4">{project.category}</Badge>}
+          <div className="flex items-center gap-2 mb-4">
+            {project.category && <Badge>{project.category}</Badge>}
+            {project.status && (
+              <span
+                className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${
+                  project.status === "ongoing"
+                    ? "bg-orange/10 text-orange border-orange/20"
+                    : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                }`}
+              >
+                {project.status === "ongoing" ? "Ongoing" : "Completed"}
+              </span>
+            )}
+          </div>
           <h1 className="text-3xl md:text-4xl">{project.title}</h1>
           <p className="mt-4 text-muted">
             {formatDate(project.date)} &middot; {project.author}
