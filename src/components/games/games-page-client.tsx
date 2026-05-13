@@ -42,6 +42,25 @@ export function GamesPageClient({ events }: { events: GameEvent[] }) {
           provide a hands-on, engaging way to contribute to improving research transparency,
           reproducibility, and scientific credibility.
         </p>
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-3xl">
+          {[
+            { value: "3,000+", label: "researchers engaged" },
+            { value: "85", label: "games hosted" },
+            { value: "50+", label: "countries reached" },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="bg-white border border-border rounded-xl px-6 py-5"
+            >
+              <div className="text-4xl font-bold text-orange font-[family-name:var(--font-fraunces)] leading-none">
+                {stat.value}
+              </div>
+              <div className="mt-2 text-sm text-muted font-[family-name:var(--font-plus-jakarta)]">
+                {stat.label}
+              </div>
+            </div>
+          ))}
+        </div>
       </Section>
 
       <Section>
