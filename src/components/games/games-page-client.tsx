@@ -12,13 +12,23 @@ export function GamesPageClient({ events }: { events: GameEvent[] }) {
   const [tab, setTab] = useState("Upcoming")
   const [visibleCount, setVisibleCount] = useState(PER_PAGE)
 
+  const startOfToday = useMemo(() => {
+    const d = new Date()
+    d.setHours(0, 0, 0, 0)
+    return d
+  }, [])
+  const isPast = (e: GameEvent) => {
+    const d = new Date(e.date)
+    return !isNaN(d.getTime()) && d < startOfToday
+  }
+
   const upcoming = useMemo(
-    () => events.filter((e) => e.status === "upcoming").sort((a, b) => a.date.localeCompare(b.date)),
-    [events]
+    () => events.filter((e) => !isPast(e)).sort((a, b) => a.date.localeCompare(b.date)),
+    [events, startOfToday]
   )
   const past = useMemo(
-    () => events.filter((e) => e.status === "past").sort((a, b) => b.date.localeCompare(a.date)),
-    [events]
+    () => events.filter(isPast).sort((a, b) => b.date.localeCompare(a.date)),
+    [events, startOfToday]
   )
 
   const all = tab === "Upcoming" ? upcoming : past
@@ -69,7 +79,7 @@ export function GamesPageClient({ events }: { events: GameEvent[] }) {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {displayed.map((event) => (
-            <EventCard key={event.id} event={event} />
+            <EventCard key={event.id} event={event} isPast={isPast(event)} />
           ))}
         </div>
         {displayed.length === 0 && (

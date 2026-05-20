@@ -6,15 +6,16 @@ import { formatDate } from "@/lib/utils"
 
 interface EventCardProps {
   event: GameEvent
+  isPast: boolean
 }
 
-export function EventCard({ event }: EventCardProps) {
+export function EventCard({ event, isPast }: EventCardProps) {
   return (
     <Card className="flex flex-col">
       <div className="flex items-start justify-between gap-4 mb-3">
         <h3 className="text-lg">{event.title}</h3>
-        <Badge variant={event.status === "upcoming" ? "orange" : "muted"} className="shrink-0">
-          {event.status === "upcoming" ? "Upcoming" : "Past"}
+        <Badge variant={isPast ? "muted" : "orange"} className="shrink-0">
+          {isPast ? "Past" : "Upcoming"}
         </Badge>
       </div>
       <div className="space-y-2 text-sm text-muted mb-4 flex-1">
@@ -51,7 +52,7 @@ export function EventCard({ event }: EventCardProps) {
         )}
       </div>
       <p className="text-sm text-slate mb-4">{event.description}</p>
-      {event.registrationUrl && event.status === "upcoming" && (
+      {event.registrationUrl && !isPast && (
         <Button href={event.registrationUrl} size="sm" external className="w-fit">
           Register
         </Button>
