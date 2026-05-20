@@ -72,7 +72,7 @@ export const TEAM_BY_ROLE = groq`
     jobTitle,
     institution,
     url,
-    photo
+    "photo": photo.asset->url
   }
 `
 
@@ -103,7 +103,7 @@ export const ALL_PROJECTS = groq`
     category,
     status,
     excerpt,
-    featuredImage
+    "featuredImage": featuredImage.asset->url
   }
 `
 
@@ -116,7 +116,7 @@ export const PROJECT_BY_SLUG = groq`
     category,
     status,
     excerpt,
-    featuredImage,
+    "featuredImage": featuredImage.asset->url,
     body
   }
 `
