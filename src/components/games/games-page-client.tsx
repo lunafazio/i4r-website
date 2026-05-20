@@ -56,7 +56,7 @@ export function GamesPageClient({ events }: { events: GameEvent[] }) {
           {[
             { value: "3,000+", label: "researchers engaged" },
             { value: "85", label: "games hosted" },
-            { value: "50+", label: "countries reached" },
+            { value: "25+", label: "countries hosted" },
           ].map((stat) => (
             <div
               key={stat.label}
