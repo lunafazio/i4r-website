@@ -42,7 +42,6 @@ interface Post {
   category: string
   excerpt: string
   featuredImage?: string
-  legacyContent?: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   body?: any[]
 }
@@ -114,10 +113,8 @@ export default async function BlogPostPage({ params }: Props) {
 
       <Section>
         <div className="max-w-3xl mx-auto prose">
-          {post.body && post.body.length > 0 ? (
+          {post.body && post.body.length > 0 && (
             <PortableText value={post.body} components={portableTextComponents} />
-          ) : (
-            <div dangerouslySetInnerHTML={{ __html: post.legacyContent ?? "" }} />
           )}
         </div>
       </Section>

@@ -21,7 +21,6 @@ export const POST_BY_SLUG = groq`
     category,
     excerpt,
     "featuredImage": featuredImage.asset->url,
-    legacyContent,
     body
   }
 `

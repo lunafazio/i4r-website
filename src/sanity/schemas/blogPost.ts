@@ -40,13 +40,6 @@ export const blogPost = defineType({
       fields: [defineField({ name: "alt", type: "string", title: "Alt text" })],
     }),
     defineField({
-      name: "legacyContent",
-      title: "Legacy Content (HTML)",
-      type: "text",
-      description: "HTML content migrated from static data files",
-      rows: 20,
-    }),
-    defineField({
       name: "body",
       title: "Body",
       type: "array",
