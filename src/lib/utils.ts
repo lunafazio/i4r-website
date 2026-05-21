@@ -5,7 +5,10 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatDate(dateStr: string): string {
-  const date = new Date(dateStr)
+  const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr)
+  const date = ymd
+    ? new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]))
+    : new Date(dateStr)
   return date.toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
