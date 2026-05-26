@@ -21,6 +21,7 @@ export const POST_BY_SLUG = groq`
     category,
     excerpt,
     "featuredImage": featuredImage.asset->url,
+    "featuredImageDimensions": featuredImage.asset->metadata.dimensions,
     body
   }
 `
