@@ -14,17 +14,18 @@ const portableTextComponents: PortableTextComponents = {
     image: ({ value }: { value: { asset?: { _ref: string }; alt?: string } }) => {
       if (!value?.asset?._ref) return null
       const url = urlForImage(value).width(1600).fit("max").auto("format").url()
+      // Asset _ref encodes dimensions: image-{id}-{width}x{height}-{format}
+      const [width, height] = value.asset._ref.split("-")[2].split("x").map(Number)
       return (
         <figure className="my-8">
-          <div className="relative w-full aspect-[2/1] rounded-xl overflow-hidden">
-            <Image
-              src={url}
-              alt={value.alt ?? ""}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 768px"
-            />
-          </div>
+          <Image
+            src={url}
+            alt={value.alt ?? ""}
+            width={width}
+            height={height}
+            className="w-full h-auto rounded-xl"
+            sizes="(max-width: 768px) 100vw, 768px"
+          />
           {value.alt && (
             <figcaption className="mt-2 text-sm text-muted text-center">{value.alt}</figcaption>
           )}
