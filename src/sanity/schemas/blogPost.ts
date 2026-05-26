@@ -50,6 +50,23 @@ export const blogPost = defineType({
           options: { hotspot: true },
           fields: [defineField({ name: "alt", type: "string", title: "Alt text" })],
         },
+        {
+          type: "object",
+          name: "youtube",
+          title: "YouTube Video",
+          fields: [
+            defineField({
+              name: "url",
+              type: "url",
+              title: "YouTube URL",
+              validation: (r) => r.required(),
+            }),
+          ],
+          preview: {
+            select: { url: "url" },
+            prepare: ({ url }) => ({ title: "YouTube Video", subtitle: url }),
+          },
+        },
       ],
     }),
   ],
