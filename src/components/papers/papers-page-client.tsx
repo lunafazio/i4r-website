@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react"
 import { Section } from "@/components/layout/section"
+import { Button } from "@/components/ui/button"
 import { PaperFilters } from "@/components/papers/paper-filters"
 import { PaperRow } from "@/components/papers/paper-row"
 import { Paper } from "@/types"
@@ -39,6 +40,11 @@ export function PapersPageClient({ papers }: { papers: Paper[] }) {
           Browse our collection of {papers.length}+ discussion papers documenting reproduction and
           replication attempts across the social sciences.
         </p>
+        <div className="mt-6">
+          <Button href="/aim-and-scope.pdf" external variant="outline" size="sm">
+            Aim and Scope
+          </Button>
+        </div>
       </Section>
 
       <Section>

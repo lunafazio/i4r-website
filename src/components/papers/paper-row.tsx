@@ -4,6 +4,14 @@ interface PaperRowProps {
   paper: Paper
 }
 
+const MAX_DISPLAYED_AUTHORS = 3
+
+function formatAuthors(authors: string) {
+  const names = authors.split(" & ").filter(Boolean)
+  if (names.length <= MAX_DISPLAYED_AUTHORS) return authors
+  return `${names.slice(0, MAX_DISPLAYED_AUTHORS).join(" & ")} et al.`
+}
+
 export function PaperRow({ paper }: PaperRowProps) {
   return (
     <div className="flex items-start gap-4 py-4 border-b border-border last:border-b-0">
@@ -25,7 +33,7 @@ export function PaperRow({ paper }: PaperRowProps) {
             paper.title
           )}
         </h3>
-        <p className="text-sm text-muted mt-1">{paper.authors}</p>
+        <p className="text-sm text-muted mt-1">{formatAuthors(paper.authors)}</p>
       </div>
       {paper.repecUrl && (
         <a
