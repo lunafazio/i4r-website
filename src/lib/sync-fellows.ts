@@ -56,7 +56,7 @@ function slugify(str: string) {
 
 function safeId(name: string): string {
   const slug = slugify(name).replace(/[^a-zA-Z0-9_.-]/g, "").slice(0, 120)
-  return `fellow-${slug}`
+  return slug ? `fellow-${slug}` : ""
 }
 
 function matchesKeyword(heading: string, keywords: string[]): boolean {
@@ -66,49 +66,78 @@ function matchesKeyword(heading: string, keywords: string[]): boolean {
 
 // ── SurveyMonkey API ─────────────────────────────────────────────────────────
 
-function smHeaders() {
-  const token = process.env.SURVEYMONKEY_ACCESS_TOKEN
+function smToken(): string {
+  // Trim: env vars pasted into Vercel often carry a trailing newline/space,
+  // which corrupts the Authorization header.
+  const token = process.env.SURVEYMONKEY_ACCESS_TOKEN?.trim()
   if (!token) throw new Error("SURVEYMONKEY_ACCESS_TOKEN not set")
-  return { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }
+  return token
+}
+
+function smSurveyId(): string {
+  // Trim and strip a pasted full URL down to the numeric survey id — a
+  // malformed id (trailing newline, or the survey URL) is the usual cause of
+  // a 400 from the details endpoint.
+  const raw = process.env.SURVEYMONKEY_SURVEY_ID?.trim()
+  if (!raw) throw new Error("SURVEYMONKEY_SURVEY_ID not set")
+  const id = raw.match(/\d{5,}/)?.[0]
+  if (!id) throw new Error(`SURVEYMONKEY_SURVEY_ID is not a numeric id: "${raw}"`)
+  return id
+}
+
+// GET requests carry no body, so no Content-Type. Surfaces the response body
+// so a 400/403 reports SurveyMonkey's actual error instead of a bare status.
+async function smGet(url: string, what: string): Promise<unknown> {
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${smToken()}` } })
+  if (!res.ok) {
+    const body = await res.text().catch(() => "")
+    throw new Error(`SurveyMonkey ${what} failed: ${res.status} ${res.statusText} ${body}`.trim())
+  }
+  return res.json()
 }
 
 async function fetchSurveyQuestionMap(): Promise<{ nameId?: string; institutionId?: string; urlId?: string }> {
-  const surveyId = process.env.SURVEYMONKEY_SURVEY_ID
-  if (!surveyId) throw new Error("SURVEYMONKEY_SURVEY_ID not set")
+  const surveyId = smSurveyId()
 
-  const res = await fetch(`https://api.surveymonkey.com/v3/surveys/${surveyId}/details`, {
-    headers: smHeaders(),
-  })
-  if (!res.ok) throw new Error(`SurveyMonkey details failed: ${res.status}`)
+  const data = (await smGet(
+    `https://api.surveymonkey.com/v3/surveys/${surveyId}/details`,
+    "details",
+  )) as SMSurveyDetails
 
-  const data = (await res.json()) as SMSurveyDetails
   const questions = data.pages.flatMap((p) => p.questions)
 
   let nameId: string | undefined
   let institutionId: string | undefined
   let urlId: string | undefined
 
+  // Explicit overrides win when the survey wording defeats keyword detection.
+  const envName = process.env.SURVEYMONKEY_NAME_QUESTION_ID?.trim()
+  const envInstitution = process.env.SURVEYMONKEY_INSTITUTION_QUESTION_ID?.trim()
+  const envUrl = process.env.SURVEYMONKEY_URL_QUESTION_ID?.trim()
+  if (envName) nameId = envName
+  if (envInstitution) institutionId = envInstitution
+  if (envUrl) urlId = envUrl
+
   for (const q of questions) {
     const heading = q.headings[0]?.heading ?? ""
-    if (!nameId && matchesKeyword(heading, ["name"])) nameId = q.id
-    else if (!institutionId && matchesKeyword(heading, ["institution", "affiliation", "university", "organization"])) institutionId = q.id
+    // Check the specific categories before "name" so a heading like
+    // "Institution name" is not claimed by the name matcher.
+    if (!institutionId && matchesKeyword(heading, ["institution", "affiliation", "university", "organization"])) institutionId = q.id
     else if (!urlId && matchesKeyword(heading, ["url", "website", "profile", "link"])) urlId = q.id
+    else if (!nameId && matchesKeyword(heading, ["name"])) nameId = q.id
   }
 
   return { nameId, institutionId, urlId }
 }
 
 async function fetchAllResponses(): Promise<SMResponse[]> {
-  const surveyId = process.env.SURVEYMONKEY_SURVEY_ID
-  if (!surveyId) throw new Error("SURVEYMONKEY_SURVEY_ID not set")
+  const surveyId = smSurveyId()
 
   const responses: SMResponse[] = []
   let url: string | undefined = `https://api.surveymonkey.com/v3/surveys/${surveyId}/responses/bulk?per_page=100`
 
   while (url) {
-    const res = await fetch(url, { headers: smHeaders() })
-    if (!res.ok) throw new Error(`SurveyMonkey responses failed: ${res.status}`)
-    const body = (await res.json()) as SMBulkResponse
+    const body = (await smGet(url, "responses")) as SMBulkResponse
     responses.push(...body.data)
     url = body.links?.next
   }
@@ -167,15 +196,18 @@ export async function syncFellowsFromSurveyMonkey(): Promise<{ synced: number; s
   if (!nameId) throw new Error("Could not find a 'name' question in the survey")
 
   const responses = await fetchAllResponses()
-  const docs: FellowDoc[] = []
+  const byId = new Map<string, FellowDoc>()
   let skipped = 0
 
   for (const r of responses) {
     const name = getAnswer(r, nameId)
     if (!name) { skipped++; continue }
 
+    const _id = safeId(name)
+    if (!_id) { skipped++; continue }
+
     const doc: FellowDoc = {
-      _id: safeId(name),
+      _id,
       _type: "fellow",
       name,
     }
@@ -190,9 +222,11 @@ export async function syncFellowsFromSurveyMonkey(): Promise<{ synced: number; s
       if (url?.startsWith("http")) doc.url = url
     }
 
-    docs.push(doc)
+    // Dedupe by _id: duplicate ids in one Sanity transaction error out, and
+    // a later response for the same person should win.
+    byId.set(doc._id, doc)
   }
 
-  const synced = await upsertFellows(docs)
+  const synced = await upsertFellows([...byId.values()])
   return { synced, skipped }
 }
