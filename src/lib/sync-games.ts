@@ -40,27 +40,39 @@ const MONTHS: Record<string, number> = {
   jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
 }
 
+/** Expand a 2- or 4-digit year string to a 4-digit year ("25" → "2025"). */
+function fullYear(y: string): string {
+  return y.length === 2 ? `20${y}` : y
+}
+
 /**
  * Normalize the sheet's date strings to ISO `yyyy-mm-dd` (what the website's
- * `new Date()` / `formatDate()` expect). Handles:
- *   - "dd/mm/yyyy" possibly with a "(...)" annotation, e.g. "04/06/2026 (June)"
- *   - "d/Mon/yyyy", e.g. "9/Oct/2025", "17/May/2026"
- * Returns null for unparseable values (e.g. "TBD").
+ * `new Date()` / `formatDate()` expect). Handles, with optional "(...)" annotations:
+ *   - "dd/mm/yyyy" or "dd/mm/yy", e.g. "04/06/2026 (June)", "17/11/25"
+ *   - "d/Mon/yyyy" or "d/Mon/yy", e.g. "9/Oct/2025", "12/Dec/25"
+ *   - "Month yyyy" (no day) → first of month, e.g. "February 2026"
+ * Returns null for unparseable values (e.g. "TBD", "").
  */
 export function normalizeDate(raw: string): string | null {
   const s = raw.replace(/\([^)]*\)/g, "").trim()
   if (!s) return null
 
-  const numeric = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s) // dd/mm/yyyy
+  const numeric = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(s) // dd/mm/yy(yy)
   if (numeric) {
     const [, d, m, y] = numeric
-    return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`
+    return `${fullYear(y)}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`
   }
 
-  const named = /^(\d{1,2})\/([A-Za-z]{3,})\/(\d{4})$/.exec(s) // d/Mon/yyyy
+  const named = /^(\d{1,2})\/([A-Za-z]{3,})\/(\d{2}|\d{4})$/.exec(s) // d/Mon/yy(yy)
   if (named) {
     const month = MONTHS[named[2].slice(0, 3).toLowerCase()]
-    if (month) return `${named[3]}-${String(month).padStart(2, "0")}-${named[1].padStart(2, "0")}`
+    if (month) return `${fullYear(named[3])}-${String(month).padStart(2, "0")}-${named[1].padStart(2, "0")}`
+  }
+
+  const monthYear = /^([A-Za-z]{3,})\s+(\d{4})$/.exec(s) // "February 2026" → first of month
+  if (monthYear) {
+    const month = MONTHS[monthYear[1].slice(0, 3).toLowerCase()]
+    if (month) return `${monthYear[2]}-${String(month).padStart(2, "0")}-01`
   }
 
   return null

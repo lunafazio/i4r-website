@@ -19,15 +19,21 @@ function normHeader(h) {
   return h.toLowerCase().replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim()
 }
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 }
+const fy = (y) => (y.length === 2 ? `20${y}` : y)
 function normalizeDate(raw) {
   const s = raw.replace(/\([^)]*\)/g, "").trim()
   if (!s) return null
-  const n = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s)
-  if (n) return `${n[3]}-${n[2].padStart(2, "0")}-${n[1].padStart(2, "0")}`
-  const m = /^(\d{1,2})\/([A-Za-z]{3,})\/(\d{4})$/.exec(s)
+  const n = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(s)
+  if (n) return `${fy(n[3])}-${n[2].padStart(2, "0")}-${n[1].padStart(2, "0")}`
+  const m = /^(\d{1,2})\/([A-Za-z]{3,})\/(\d{2}|\d{4})$/.exec(s)
   if (m) {
     const mo = MONTHS[m[2].slice(0, 3).toLowerCase()]
-    if (mo) return `${m[3]}-${String(mo).padStart(2, "0")}-${m[1].padStart(2, "0")}`
+    if (mo) return `${fy(m[3])}-${String(mo).padStart(2, "0")}-${m[1].padStart(2, "0")}`
+  }
+  const my = /^([A-Za-z]{3,})\s+(\d{4})$/.exec(s)
+  if (my) {
+    const mo = MONTHS[my[1].slice(0, 3).toLowerCase()]
+    if (mo) return `${my[2]}-${String(mo).padStart(2, "0")}-01`
   }
   return null
 }
