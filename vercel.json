@@ -3,6 +3,10 @@
     {
       "path": "/api/sync-fellows",
       "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/sync-games",
+      "schedule": "0 3 * * *"
     }
   ]
 }
