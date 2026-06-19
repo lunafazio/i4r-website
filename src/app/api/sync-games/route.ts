@@ -2,11 +2,14 @@ import { revalidateTag } from "next/cache"
 import { type NextRequest, NextResponse } from "next/server"
 import { buildGameDocs, upsertGameEvents } from "@/lib/sync-games"
 
-export async function GET(req: NextRequest) {
+// Triggered by the Google Apps Script on the Replication Games sheet (same
+// x-sync-secret pattern as /api/sync-reports). Reads both tabs, merge-upserts
+// the sheet-owned fields into Sanity (descriptions are preserved), revalidates.
+export async function POST(req: NextRequest) {
   try {
-    const secret = req.headers.get("authorization")
-    if (secret !== `Bearer ${process.env.CRON_SECRET}`) {
-      return NextResponse.json({ message: "Unauthorized" }, { status: 401 })
+    const secret = req.headers.get("x-sync-secret")
+    if (secret !== process.env.SYNC_API_SECRET) {
+      return NextResponse.json({ message: "Invalid secret" }, { status: 401 })
     }
 
     const { docs, skipped } = await buildGameDocs()

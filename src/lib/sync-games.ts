@@ -6,6 +6,11 @@ import { google } from "googleapis"
 //   - "old games": historical events, all treated as past.
 // The two tabs have different column orders, so we map by (normalized) header
 // name rather than fixed positions.
+//
+// The sheet is the source of truth for the fields below. `description` is NOT in
+// the sheet — it is authored in Sanity Studio, so the sync preserves it (merge,
+// never replace). Events that exist only in Studio (not in the sheet) are left
+// untouched.
 const UPCOMING_TAB = "Upcoming Games"
 const PAST_TAB = "old games"
 
@@ -19,11 +24,12 @@ function slugify(str: string) {
 }
 
 /** Sanity doc IDs: only [a-zA-Z0-9_.-], max 128 chars */
-function safeId(prefix: string, slug: string): string {
+export function gameId(title: string, date: string): string {
+  const slug = slugify(`${title}-${date}`)
   const clean = slug.replace(/[^a-zA-Z0-9_.-]/g, "").replace(/^[-.]|[-.]$/g, "")
-  const maxSlugLen = 128 - prefix.length - 1
+  const maxSlugLen = 128 - "game".length - 1
   const truncated = clean.slice(0, maxSlugLen).replace(/[-.]$/, "")
-  return `${prefix}-${truncated}`
+  return `game-${truncated}`
 }
 
 /** Lowercase, drop "(...)" annotations, collapse whitespace. */
@@ -57,19 +63,19 @@ export function normalizeDate(raw: string): string | null {
   const s = raw.replace(/\([^)]*\)/g, "").trim()
   if (!s) return null
 
-  const numeric = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(s) // dd/mm/yy(yy)
+  const numeric = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(s)
   if (numeric) {
     const [, d, m, y] = numeric
     return `${fullYear(y)}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`
   }
 
-  const named = /^(\d{1,2})\/([A-Za-z]{3,})\/(\d{2}|\d{4})$/.exec(s) // d/Mon/yy(yy)
+  const named = /^(\d{1,2})\/([A-Za-z]{3,})\/(\d{2}|\d{4})$/.exec(s)
   if (named) {
     const month = MONTHS[named[2].slice(0, 3).toLowerCase()]
     if (month) return `${fullYear(named[3])}-${String(month).padStart(2, "0")}-${named[1].padStart(2, "0")}`
   }
 
-  const monthYear = /^([A-Za-z]{3,})\s+(\d{4})$/.exec(s) // "February 2026" → first of month
+  const monthYear = /^([A-Za-z]{3,})\s+(\d{4})$/.exec(s)
   if (monthYear) {
     const month = MONTHS[monthYear[1].slice(0, 3).toLowerCase()]
     if (month) return `${monthYear[2]}-${String(month).padStart(2, "0")}-01`
@@ -80,9 +86,9 @@ export function normalizeDate(raw: string): string | null {
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
-interface SanityGameDoc {
+/** The sheet-owned fields of a gameEvent. `description` is intentionally absent. */
+export interface GameSheetDoc {
   _id: string
-  _type: "gameEvent"
   title: string
   date: string
   location?: string
@@ -94,7 +100,7 @@ interface SanityGameDoc {
 
 // ── Sanity Client ────────────────────────────────────────────────────────────
 
-function getWriteClient() {
+export function getWriteClient() {
   const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
   const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production"
   const token = process.env.SANITY_API_TOKEN
@@ -105,17 +111,33 @@ function getWriteClient() {
   return createClient({ projectId, dataset, token, apiVersion: "2024-01-01", useCdn: false })
 }
 
-export async function upsertGameEvents(docs: SanityGameDoc[]): Promise<number> {
+/**
+ * Merge-upsert sheet events into Sanity. For each event:
+ *   - create the doc if it doesn't exist (with sheet fields only)
+ *   - set the sheet-owned fields, and unset any optional ones the sheet cleared
+ *   - never write `description` → Studio-authored copy is preserved
+ */
+export async function upsertGameEvents(docs: GameSheetDoc[]): Promise<number> {
   if (docs.length === 0) return 0
 
   const client = getWriteClient()
+  const optional = ["location", "organizers", "deadline", "registrationUrl"] as const
   let written = 0
 
   for (let i = 0; i < docs.length; i += 50) {
     const batch = docs.slice(i, i + 50)
     const tx = client.transaction()
     for (const doc of batch) {
-      tx.createOrReplace(doc)
+      tx.createIfNotExists({ _id: doc._id, _type: "gameEvent", title: doc.title, date: doc.date, status: doc.status })
+
+      const set: Record<string, string> = { title: doc.title, date: doc.date, status: doc.status }
+      const unset: string[] = []
+      for (const f of optional) {
+        const v = doc[f]
+        if (v) set[f] = v
+        else unset.push(f)
+      }
+      tx.patch(doc._id, (p) => p.set(set).unset(unset))
     }
     await tx.commit()
     written += batch.length
@@ -163,7 +185,7 @@ async function fetchTab(tab: string): Promise<Record<string, string>[]> {
 
 // ── Mapping ──────────────────────────────────────────────────────────────────
 
-function rowToDoc(rec: Record<string, string>, status: "upcoming" | "past"): SanityGameDoc | null {
+function rowToDoc(rec: Record<string, string>, status: "upcoming" | "past"): GameSheetDoc | null {
   const title = rec["title"] ?? ""
   if (!title) return null
 
@@ -177,8 +199,7 @@ function rowToDoc(rec: Record<string, string>, status: "upcoming" | "past"): San
   const deadline = normalizeDate(rec["registration end date"] ?? "")
 
   return {
-    _id: safeId("game", slugify(`${title}-${date}`)),
-    _type: "gameEvent",
+    _id: gameId(title, date),
     title,
     date,
     location: rec["location"] || undefined,
@@ -189,7 +210,7 @@ function rowToDoc(rec: Record<string, string>, status: "upcoming" | "past"): San
   }
 }
 
-export async function buildGameDocs(): Promise<{ docs: SanityGameDoc[]; skipped: number }> {
+export async function buildGameDocs(): Promise<{ docs: GameSheetDoc[]; skipped: number }> {
   const upcomingRows = await fetchTab(UPCOMING_TAB)
   const pastRows = await fetchTab(PAST_TAB)
 
@@ -201,7 +222,13 @@ export async function buildGameDocs(): Promise<{ docs: SanityGameDoc[]; skipped:
   const past = pastRows.map((r) => rowToDoc(r, "past"))
 
   const candidates = upcoming.length + past.length
-  const docs = [...upcoming, ...past].filter((d): d is SanityGameDoc => d !== null)
+  const seen = new Set<string>()
+  const docs: GameSheetDoc[] = []
+  for (const d of [...upcoming, ...past]) {
+    if (!d || seen.has(d._id)) continue // de-dupe identical title+date across tabs
+    seen.add(d._id)
+    docs.push(d)
+  }
 
   return { docs, skipped: candidates - docs.length }
 }
