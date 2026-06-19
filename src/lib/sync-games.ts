@@ -23,9 +23,14 @@ function slugify(str: string) {
     .replace(/^-|-$/g, "")
 }
 
-/** Sanity doc IDs: only [a-zA-Z0-9_.-], max 128 chars */
+/**
+ * Stable Sanity doc id for a sheet event, keyed on title + YEAR (not the full
+ * date) so correcting a day/month re-uses the same doc — preserving its
+ * Studio-authored description. (Verified: no title+year collisions in the sheet.)
+ * Sanity ids allow only [a-zA-Z0-9_.-], max 128 chars.
+ */
 export function gameId(title: string, date: string): string {
-  const slug = slugify(`${title}-${date}`)
+  const slug = slugify(`${title}-${date.slice(0, 4)}`)
   const clean = slug.replace(/[^a-zA-Z0-9_.-]/g, "").replace(/^[-.]|[-.]$/g, "")
   const maxSlugLen = 128 - "game".length - 1
   const truncated = clean.slice(0, maxSlugLen).replace(/[-.]$/, "")
@@ -225,10 +230,38 @@ export async function buildGameDocs(): Promise<{ docs: GameSheetDoc[]; skipped: 
   const seen = new Set<string>()
   const docs: GameSheetDoc[] = []
   for (const d of [...upcoming, ...past]) {
-    if (!d || seen.has(d._id)) continue // de-dupe identical title+date across tabs
+    if (!d || seen.has(d._id)) continue // de-dupe identical title+year across tabs
     seen.add(d._id)
     docs.push(d)
   }
 
   return { docs, skipped: candidates - docs.length }
+}
+
+/**
+ * Full sync: merge-upsert every current sheet event, then delete any sheet-driven
+ * (`game-*`) doc no longer present — so unpublishing or removing a sheet row also
+ * removes it from the site. Studio-only docs (non-`game-*`) are never touched.
+ * Skips the delete pass if the sheet yielded zero events (guards against wiping
+ * everything on a transient empty read).
+ */
+export async function syncGameEvents(): Promise<{ written: number; deleted: number; skipped: number }> {
+  const { docs, skipped } = await buildGameDocs()
+  const written = await upsertGameEvents(docs)
+
+  let deleted = 0
+  if (docs.length > 0) {
+    const client = getWriteClient()
+    const keep = new Set(docs.map((d) => d._id))
+    const liveIds: string[] = await client.fetch('*[_type=="gameEvent" && _id match "game-*"]._id')
+    const orphans = liveIds.filter((id) => !keep.has(id))
+    if (orphans.length > 0) {
+      const tx = client.transaction()
+      for (const id of orphans) tx.delete(id)
+      await tx.commit()
+      deleted = orphans.length
+    }
+  }
+
+  return { written, deleted, skipped }
 }

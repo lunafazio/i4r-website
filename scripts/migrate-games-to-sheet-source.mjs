@@ -17,7 +17,7 @@ function normDate(raw){const s=(raw||"").replace(/\([^)]*\)/g,"").trim();if(!s)r
  m=/^(\d{1,2})\/([A-Za-z]{3,})\/(\d{2}|\d{4})$/.exec(s);if(m){const mo=MONTHS[m[2].slice(0,3).toLowerCase()];if(mo)return `${fy(m[3])}-${String(mo).padStart(2,"0")}-${m[1].padStart(2,"0")}`}
  m=/^([A-Za-z]{3,})\s+(\d{4})$/.exec(s);if(m){const mo=MONTHS[m[1].slice(0,3).toLowerCase()];if(mo)return `${m[2]}-${String(mo).padStart(2,"0")}-01`}return null}
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")
-function gameId(title,date){const s=slug(`${title}-${date}`).replace(/[^a-zA-Z0-9_.-]/g,"").replace(/^[-.]|[-.]$/g,"");return `game-${s.slice(0,123).replace(/[-.]$/,"")}`}
+function gameId(title,date){const s=slug(`${title}-${date.slice(0,4)}`).replace(/[^a-zA-Z0-9_.-]/g,"").replace(/^[-.]|[-.]$/g,"");return `game-${s.slice(0,123).replace(/[-.]$/,"")}`}
 const key=t=>(t||"").toLowerCase().replace(/replication games?/g,"").replace(/\b(19|20)\d{2}\b/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\b(the|at|of|and|hosted|host|by|games|game|event|meeting|meetings|annual|st|nd|rd|th|s)\b/g," ").replace(/\s+/g," ").trim().split(" ").filter(Boolean).slice(0,3).sort().join(" ")
 const normH=h=>h.toLowerCase().replace(/\([^)]*\)/g,"").replace(/\s+/g," ").trim()
 const yr=d=>d?d.slice(0,4):null
@@ -42,7 +42,7 @@ for(const d of [...up,...old]){if(!d||seen.has(d._id))continue;seen.add(d._id);s
 const sheetById=new Map(sheetDocs.map(d=>[d._id,d]))
 
 const c=createClient({projectId:process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,dataset:"production",token:process.env.SANITY_API_TOKEN,apiVersion:"2024-01-01",useCdn:false})
-const existing=await c.fetch('*[_type=="gameEvent" && !(_id match "game-*")]{_id,title,date,description}')
+const existing=await c.fetch('*[_type=="gameEvent"]{_id,title,date,description}')
 
 // map each sheet doc id -> its descriptions from covered existing docs (pick closest date)
 const descFor=new Map()
@@ -75,9 +75,10 @@ console.log(`\nSheet events with NO description after carry-over: ${noDesc.lengt
 
 if(!APPLY){console.log("\n(dry run — no changes. re-run with --apply to execute.)");process.exit(0)}
 
+const createIds=new Set(creates.map(d=>d._id))
 let tx=c.transaction()
 for(const d of creates){const doc={_id:d._id,_type:"gameEvent",title:d.title,date:d.date,status:d.status};for(const f of ["location","organizers","deadline","registrationUrl","description"])if(d[f])doc[f]=d[f];tx=tx.createOrReplace(doc)}
-for(const e of toDelete) tx=tx.delete(e._id)
+for(const e of toDelete) if(!createIds.has(e._id)) tx=tx.delete(e._id) // never delete a doc we're (re)creating
 const res=await tx.commit()
 console.log(`\nApplied. Mutations: ${res.results.length}`)
 const total=await c.fetch('count(*[_type=="gameEvent"])')
