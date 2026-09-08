@@ -30,10 +30,35 @@ export function Header() {
       )}
     >
       <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between">
-        <Link href="/" className="flex items-center group">
-          <span className="font-[family-name:var(--font-fraunces)] text-4xl font-black text-charcoal tracking-tighter transition-transform group-hover:scale-105">
-            I<span className="text-orange">4</span>R<span className="text-orange">.</span>
-          </span>
+        <Link
+          href="/"
+          className="flex items-center group shrink-0"
+          aria-label="Institute for Replication — home"
+        >
+          {/* Full lockup: mobile (nav is collapsed) and xl and up (nav has room) */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/i4r-logo-horizontal.svg"
+            alt=""
+            width={1697}
+            height={368}
+            className={cn(
+              "w-auto origin-left transition-all duration-300 group-hover:scale-[1.03] lg:hidden xl:block",
+              scrolled ? "h-8 xl:h-10" : "h-9 xl:h-11"
+            )}
+          />
+          {/* Brandmark only between lg and xl, where the full nav leaves no room */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/i4r-brandmark.svg"
+            alt=""
+            width={371}
+            height={371}
+            className={cn(
+              "hidden w-auto origin-left transition-all duration-300 group-hover:scale-[1.03] lg:block xl:hidden",
+              scrolled ? "h-8" : "h-9"
+            )}
+          />
         </Link>
 
         {/* Desktop nav */}
