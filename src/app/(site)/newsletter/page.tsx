@@ -23,7 +23,7 @@ export default function NewsletterPage() {
           <iframe
             src="https://preview.mailerlite.io/forms/2570966/197683372335564470/share"
             title="Subscribe to the I4R newsletter"
-            className="w-full h-[460px] rounded-lg overflow-hidden"
+            className="w-full h-[340px] rounded-lg overflow-hidden"
             loading="lazy"
           />
           <p className="mt-6 text-center text-muted text-sm">
