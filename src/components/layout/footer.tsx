@@ -32,6 +32,12 @@ export function Footer() {
                   {item.label}
                 </Link>
               ))}
+              <Link
+                href="/newsletter"
+                className="text-sm text-gray-300 hover:text-white transition-colors font-[family-name:var(--font-plus-jakarta)]"
+              >
+                Newsletter
+              </Link>
             </nav>
           </div>
 
