@@ -10,17 +10,19 @@ interface FormState {
   message: string
 }
 
-interface FormErrors {
-  name?: string
-  email?: string
-  subject?: string
-  message?: string
-}
+type FormErrors = Partial<Record<keyof FormState, string>>
+
+type Status = "idle" | "sending" | "sent" | "error"
+
+const EMPTY: FormState = { name: "", email: "", subject: "", message: "" }
 
 export function ContactForm() {
-  const [form, setForm] = useState<FormState>({ name: "", email: "", subject: "", message: "" })
+  const [form, setForm] = useState<FormState>(EMPTY)
   const [errors, setErrors] = useState<FormErrors>({})
-  const [submitted, setSubmitted] = useState(false)
+  const [status, setStatus] = useState<Status>("idle")
+  const [errorMessage, setErrorMessage] = useState("")
+  // Honeypot: hidden from real users, filled by bots.
+  const [company, setCompany] = useState("")
 
   const validate = (): boolean => {
     const errs: FormErrors = {}
@@ -33,16 +35,48 @@ export function ContactForm() {
     return Object.keys(errs).length === 0
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (validate()) setSubmitted(true)
+    if (status === "sending") return
+    if (!validate()) return
+
+    setStatus("sending")
+    setErrorMessage("")
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, company }),
+      })
+
+      const data = (await res.json().catch(() => ({}))) as {
+        success?: boolean
+        message?: string
+        errors?: FormErrors
+      }
+
+      if (!res.ok) {
+        if (data.errors) setErrors(data.errors)
+        setStatus("error")
+        setErrorMessage(data.message || "Something went wrong. Please try again.")
+        return
+      }
+
+      setStatus("sent")
+    } catch {
+      setStatus("error")
+      setErrorMessage(
+        "We couldn't reach the server. Please check your connection and try again."
+      )
+    }
   }
 
   const update = (field: keyof FormState) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => setForm({ ...form, [field]: e.target.value })
 
-  if (submitted) {
+  if (status === "sent") {
     return (
       <div className="bg-orange-light rounded-xl p-8 text-center">
         <h3 className="text-xl text-charcoal mb-2">Thank you!</h3>
@@ -51,33 +85,56 @@ export function ContactForm() {
     )
   }
 
+  const sending = status === "sending"
+
   const inputClass =
-    "w-full px-4 py-3 rounded-lg border border-border bg-white text-slate placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-orange/30 focus:border-orange transition-colors font-[family-name:var(--font-plus-jakarta)] text-base"
+    "w-full px-4 py-3 rounded-lg border border-border bg-white text-slate placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-orange/30 focus:border-orange transition-colors font-[family-name:var(--font-plus-jakarta)] text-base disabled:opacity-60"
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
+    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
       <div>
-        <label className="block text-sm font-medium text-charcoal mb-1.5 font-[family-name:var(--font-plus-jakarta)]">Name</label>
-        <input type="text" value={form.name} onChange={update("name")} className={inputClass} placeholder="Your name" />
+        <label htmlFor="contact-name" className="block text-sm font-medium text-charcoal mb-1.5 font-[family-name:var(--font-plus-jakarta)]">Name</label>
+        <input id="contact-name" name="name" autoComplete="name" type="text" value={form.name} onChange={update("name")} disabled={sending} aria-invalid={!!errors.name} className={inputClass} placeholder="Your name" />
         {errors.name && <p className="text-sm text-red-500 mt-1">{errors.name}</p>}
       </div>
       <div>
-        <label className="block text-sm font-medium text-charcoal mb-1.5 font-[family-name:var(--font-plus-jakarta)]">Email</label>
-        <input type="email" value={form.email} onChange={update("email")} className={inputClass} placeholder="your@email.com" />
+        <label htmlFor="contact-email" className="block text-sm font-medium text-charcoal mb-1.5 font-[family-name:var(--font-plus-jakarta)]">Email</label>
+        <input id="contact-email" name="email" autoComplete="email" type="email" value={form.email} onChange={update("email")} disabled={sending} aria-invalid={!!errors.email} className={inputClass} placeholder="your@email.com" />
         {errors.email && <p className="text-sm text-red-500 mt-1">{errors.email}</p>}
       </div>
       <div>
-        <label className="block text-sm font-medium text-charcoal mb-1.5 font-[family-name:var(--font-plus-jakarta)]">Subject</label>
-        <input type="text" value={form.subject} onChange={update("subject")} className={inputClass} placeholder="What is this about?" />
+        <label htmlFor="contact-subject" className="block text-sm font-medium text-charcoal mb-1.5 font-[family-name:var(--font-plus-jakarta)]">Subject</label>
+        <input id="contact-subject" name="subject" type="text" value={form.subject} onChange={update("subject")} disabled={sending} aria-invalid={!!errors.subject} className={inputClass} placeholder="What is this about?" />
         {errors.subject && <p className="text-sm text-red-500 mt-1">{errors.subject}</p>}
       </div>
       <div>
-        <label className="block text-sm font-medium text-charcoal mb-1.5 font-[family-name:var(--font-plus-jakarta)]">Message</label>
-        <textarea value={form.message} onChange={update("message")} rows={5} className={inputClass} placeholder="Your message..." />
+        <label htmlFor="contact-message" className="block text-sm font-medium text-charcoal mb-1.5 font-[family-name:var(--font-plus-jakarta)]">Message</label>
+        <textarea id="contact-message" name="message" value={form.message} onChange={update("message")} rows={5} disabled={sending} aria-invalid={!!errors.message} className={inputClass} placeholder="Your message..." />
         {errors.message && <p className="text-sm text-red-500 mt-1">{errors.message}</p>}
       </div>
-      <Button type="submit" size="lg">
-        Send Message
+
+      {/* Honeypot — hidden from people, irresistible to bots. */}
+      <div aria-hidden="true" className="absolute left-[-9999px] w-px h-px overflow-hidden">
+        <label htmlFor="contact-company">Company</label>
+        <input
+          id="contact-company"
+          name="company"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={company}
+          onChange={(e) => setCompany(e.target.value)}
+        />
+      </div>
+
+      {status === "error" && errorMessage && (
+        <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+          {errorMessage}
+        </p>
+      )}
+
+      <Button type="submit" size="lg" disabled={sending}>
+        {sending ? "Sending..." : "Send Message"}
       </Button>
     </form>
   )
