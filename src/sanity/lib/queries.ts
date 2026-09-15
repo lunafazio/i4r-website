@@ -84,6 +84,8 @@ export const ALL_FELLOWS = groq`
   }
 `
 
+export const FELLOW_COUNT = groq`count(*[_type == "fellow"])`
+
 export const ALL_REPORTS = groq`
   *[_type == "replicationReport"] | order(title asc) {
     title,

@@ -54,6 +54,19 @@ function slugify(str: string) {
     .replace(/^-|-$/g, "")
 }
 
+// Some people answered the survey more than once under different spellings of
+// their own name, which produces a separate document per spelling. The survey
+// still contains those variants, so without this map the nightly cron would
+// re-create the duplicates that the one-off catch-up merged. Keys are the
+// duplicate document ids; values are the record to keep.
+const ALIASES: Record<string, string> = {
+  "fellow-david-a-reinstein": "fellow-david-reinstein",
+  "fellow-david-nichols": "fellow-david-p-nichols",
+  "fellow-ngozi-chioma-ewurum-phd": "fellow-ngozi-chioma-ewurum",
+  "fellow-belay-moges": "fellow-belay-moges-weledmicheal",
+  "fellow-belay-moges-weldemicheal": "fellow-belay-moges-weledmicheal",
+}
+
 function safeId(name: string): string {
   const slug = slugify(name).replace(/[^a-zA-Z0-9_.-]/g, "").slice(0, 120)
   return slug ? `fellow-${slug}` : ""
@@ -62,6 +75,37 @@ function safeId(name: string): string {
 function matchesKeyword(heading: string, keywords: string[]): boolean {
   const h = heading.toLowerCase()
   return keywords.some((k) => h.includes(k))
+}
+
+// SurveyMonkey exports write a literal placeholder for an unanswered optional
+// question. Treat those as empty rather than publishing them as content.
+const EMPTY_ANSWERS = new Set(["not answered", "n/a", "na", "none", "-", ".", "n.a."])
+
+function cleanAnswer(value: string | undefined): string | undefined {
+  if (!value) return undefined
+  const v = value.replace(/\u00a0/g, " ").replace(/\s{2,}/g, " ").trim()
+  if (!v || EMPTY_ANSWERS.has(v.toLowerCase())) return undefined
+  // Survey text is occasionally double-escaped on its way through the export.
+  return v.replace(/&amp;amp;/g, "&").replace(/&amp;/g, "&")
+}
+
+const URLISH = /^(https?:\/\/)?[\w.-]+\.[a-z]{2,}(\/|$|\?|#)/i
+
+// Fellows routinely type a bare domain ("lpbeland.com", "www.datanecon.org").
+// The previous `url.startsWith("http")` check silently discarded every one of
+// them, which is a large share of the roster. Add the scheme instead, and drop
+// only values that genuinely are not URLs (an ORCID iD, an email, a lone ".").
+function normalizeUrl(value: string | undefined): string | undefined {
+  const v = cleanAnswer(value)
+  if (!v) return undefined
+  if (/^\d{4}-\d{4}-\d{4}-[\dX]{4}$/.test(v)) return undefined   // ORCID iD
+  if (v.includes("@") && !/^https?:/i.test(v)) return undefined      // email
+  const doubled = v.match(/^(https?:\/\/\S+?)\1+$/)               // pasted twice
+  const candidate = doubled ? doubled[1] : v
+  if (!URLISH.test(candidate)) return undefined
+  if (/^https?:/i.test(candidate)) return candidate
+  const [host, ...rest] = candidate.split("/")
+  return `https://${host.toLowerCase()}${rest.length ? "/" + rest.join("/") : ""}`
 }
 
 // ── SurveyMonkey API ─────────────────────────────────────────────────────────
@@ -120,12 +164,21 @@ async function fetchSurveyQuestionMap(): Promise<{ nameId?: string; institutionI
 
   for (const q of questions) {
     const heading = q.headings[0]?.heading ?? ""
-    // Check the specific categories before "name" so a heading like
-    // "Institution name" is not claimed by the name matcher.
-    if (!institutionId && matchesKeyword(heading, ["institution", "affiliation", "university", "organization"])) institutionId = q.id
-    else if (!urlId && matchesKeyword(heading, ["url", "website", "profile", "link"])) urlId = q.id
-    else if (!nameId && matchesKeyword(heading, ["name"])) nameId = q.id
+    const h = heading.toLowerCase()
+    // Order matters. The live name question reads "Display full name. As you
+    // want it shown on your profile." — the word "profile" made the URL matcher
+    // claim it, so the name and URL fields could silently swap. Claim the
+    // display-name heading first, and never let the URL matcher take a heading
+    // that is asking for a name.
+    if (!nameId && h.includes("name") && (h.includes("display") || h.includes("full name"))) nameId = q.id
+    else if (!institutionId && matchesKeyword(heading, ["institution", "affiliation", "university", "organization"])) institutionId = q.id
+    else if (!urlId && !h.includes("name") && matchesKeyword(heading, ["url", "website", "profile", "link"])) urlId = q.id
+    else if (!nameId && h.includes("name") && !h.includes("preferred")) nameId = q.id
   }
+
+  // Log the resolved mapping: a silent mis-match here corrupts every record,
+  // and the three SURVEYMONKEY_*_QUESTION_ID env vars exist to override it.
+  console.log("[sync-fellows] question map", { nameId, institutionId, urlId })
 
   return { nameId, institutionId, urlId }
 }
@@ -178,8 +231,18 @@ async function upsertFellows(docs: FellowDoc[]): Promise<number> {
     const batch = docs.slice(i, i + 50)
     const tx = client.transaction()
     for (const doc of batch) {
-      // createIfNotExists preserves manual edits to existing fellows
+      // createIfNotExists preserves manual edits to existing fellows — but on
+      // its own it can never fill a field that was blank when the fellow was
+      // first created, which is why every pre-existing fellow had no website.
+      // setIfMissing closes that gap while still leaving any value a human has
+      // already entered in the Studio untouched.
       tx.createIfNotExists(doc)
+      const fill: Record<string, string> = {}
+      if (doc.institution) fill.institution = doc.institution
+      if (doc.url) fill.url = doc.url
+      if (Object.keys(fill).length > 0) {
+        tx.patch(doc._id, { setIfMissing: fill })
+      }
     }
     await tx.commit()
     count += batch.length
@@ -200,26 +263,31 @@ export async function syncFellowsFromSurveyMonkey(): Promise<{ synced: number; s
   let skipped = 0
 
   for (const r of responses) {
-    const name = getAnswer(r, nameId)
-    if (!name) { skipped++; continue }
+    const name = cleanAnswer(getAnswer(r, nameId))
+    if (!name || /test\s*user|automation/i.test(name)) { skipped++; continue }
 
-    const _id = safeId(name)
-    if (!_id) { skipped++; continue }
+    const rawId = safeId(name)
+    if (!rawId) { skipped++; continue }
+    const _id = ALIASES[rawId] ?? rawId
+    const isAlias = _id !== rawId
 
     const doc: FellowDoc = {
       _id,
       _type: "fellow",
-      name,
+      // For a folded duplicate, keep the surviving record's name. `name` here is
+      // the duplicate's spelling, and it is only used if the document has to be
+      // created from scratch.
+      name: isAlias ? (byId.get(_id)?.name ?? name) : name,
     }
 
     if (institutionId) {
-      const institution = getAnswer(r, institutionId)
+      const institution = cleanAnswer(getAnswer(r, institutionId))
       if (institution) doc.institution = institution
     }
 
     if (urlId) {
-      const url = getAnswer(r, urlId)
-      if (url?.startsWith("http")) doc.url = url
+      const url = normalizeUrl(getAnswer(r, urlId))
+      if (url) doc.url = url
     }
 
     // Dedupe by _id: duplicate ids in one Sanity transaction error out, and
