@@ -42,3 +42,9 @@ next-env.d.ts
 
 # wordpress import script cache
 .wp-import-cache.json
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
