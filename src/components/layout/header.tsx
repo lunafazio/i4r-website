@@ -21,6 +21,7 @@ export function Header() {
   }, [])
 
   return (
+    <>
     <header 
       className={cn(
         "sticky top-0 z-50 transition-all duration-300",
@@ -121,38 +122,41 @@ export function Header() {
           </div>
         </button>
       </div>
-
-      {/* Mobile menu */}
-      <div
-        className={cn(
-          "fixed inset-0 bg-white z-40 transition-transform duration-500 ease-in-out lg:hidden",
-          mobileOpen ? "translate-x-0" : "translate-x-full"
-        )}
-      >
-        <nav className="h-full flex flex-col justify-center items-center gap-10 px-6">
-          {navigation.filter(item => item.label !== "Contact").map((item) => {
-            const isActive = pathname === item.href
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  "text-4xl font-bold transition-all duration-300 font-[family-name:var(--font-fraunces)]",
-                  isActive ? "text-orange scale-110" : "text-charcoal hover:text-orange hover:scale-105"
-                )}
-              >
-                {item.label}
-              </Link>
-            )
-          })}
-          <div className="mt-6">
-            <Button href="/contact" size="lg" onClick={() => setMobileOpen(false)}>
-              Get Involved
-            </Button>
-          </div>
-        </nav>
-      </div>
     </header>
+
+    {/* Mobile menu — must stay OUTSIDE <header>: the header's backdrop-blur
+        (applied once scrolled) would become this fixed panel's containing block,
+        pushing it into document flow and doubling the page width on mobile. */}
+    <div
+      className={cn(
+        "fixed inset-0 bg-white z-40 transition-transform duration-500 ease-in-out lg:hidden",
+        mobileOpen ? "translate-x-0" : "translate-x-full invisible pointer-events-none"
+      )}
+    >
+      <nav className="h-full flex flex-col justify-center items-center gap-10 px-6">
+        {navigation.filter(item => item.label !== "Contact").map((item) => {
+          const isActive = pathname === item.href
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileOpen(false)}
+              className={cn(
+                "text-4xl font-bold transition-all duration-300 font-[family-name:var(--font-fraunces)]",
+                isActive ? "text-orange scale-110" : "text-charcoal hover:text-orange hover:scale-105"
+              )}
+            >
+              {item.label}
+            </Link>
+          )
+        })}
+        <div className="mt-6">
+          <Button href="/contact" size="lg" onClick={() => setMobileOpen(false)}>
+            Get Involved
+          </Button>
+        </div>
+      </nav>
+    </div>
+    </>
   )
 }
