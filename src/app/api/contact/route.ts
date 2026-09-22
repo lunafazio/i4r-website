@@ -12,8 +12,12 @@ interface ContactPayload {
   subject?: unknown
   message?: unknown
   /** Honeypot — real users never see or fill this. */
+  hp_check?: unknown
+  /** Legacy honeypot name, kept so older cached pages still work. */
   company?: unknown
 }
+
+type EmailStatus = "sent" | "failed" | "not_configured"
 
 function asString(value: unknown): string {
   return typeof value === "string" ? value.trim() : ""
@@ -43,19 +47,30 @@ function validate(body: ContactPayload) {
 }
 
 /**
- * Fire-and-forget email notification. Only runs when both env vars are set,
- * so the route works with Sanity storage alone until email is configured.
+ * Email notification. Returns a status that gets written back onto the saved
+ * message, so a misconfiguration is visible in Studio instead of dying in a
+ * server log nobody reads.
  */
 async function notifyByEmail(fields: {
   name: string
   email: string
   subject: string
   message: string
-}) {
+}): Promise<{ status: EmailStatus; error?: string }> {
   const apiKey = process.env.RESEND_API_KEY
   const to = process.env.CONTACT_NOTIFY_EMAIL
   const from = process.env.CONTACT_FROM_EMAIL
-  if (!apiKey || !to || !from) return
+
+  if (!apiKey || !to || !from) {
+    const missing = [
+      !apiKey && "RESEND_API_KEY",
+      !to && "CONTACT_NOTIFY_EMAIL",
+      !from && "CONTACT_FROM_EMAIL",
+    ].filter(Boolean)
+    const error = `Email notification is not configured. Missing: ${missing.join(", ")}`
+    console.error("[contact]", error)
+    return { status: "not_configured", error }
+  }
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -72,13 +87,21 @@ async function notifyByEmail(fields: {
         text: `From: ${fields.name} <${fields.email}>\n\n${fields.message}`,
       }),
     })
+
     if (!res.ok) {
-      console.error("[contact] email notification failed", res.status, await res.text())
+      const body = await res.text()
+      const error = `Resend returned ${res.status}: ${body.slice(0, 500)}`
+      console.error("[contact] email notification failed", error)
+      return { status: "failed", error }
     }
+
+    return { status: "sent" }
   } catch (err) {
     // Never fail the submission because the notification failed —
     // the message is already saved in Sanity.
-    console.error("[contact] email notification threw", err)
+    const error = err instanceof Error ? err.message : String(err)
+    console.error("[contact] email notification threw", error)
+    return { status: "failed", error }
   }
 }
 
@@ -90,33 +113,66 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ message: "Invalid request body" }, { status: 400 })
   }
 
-  // Bots fill every field they find. Accept and discard so they get no signal.
-  if (asString(body.company)) {
-    return NextResponse.json({ success: true })
-  }
+  // Honeypot. Bots fill every field they find. We no longer DISCARD these —
+  // browser autofill used to trip the old "company" field for real people and
+  // their messages were lost silently. Flagged submissions are saved with
+  // spam: true so a human can check, and simply skip the email alert.
+  const isSuspectedSpam = Boolean(asString(body.hp_check) || asString(body.company))
 
   const { fields, errors } = validate(body)
   if (Object.keys(errors).length > 0) {
+    // A real bot rarely produces valid fields; a real person always should.
+    // Either way, tell suspected spam nothing useful.
+    if (isSuspectedSpam) return NextResponse.json({ success: true })
     return NextResponse.json({ message: "Validation failed", errors }, { status: 400 })
   }
 
+  let createdId: string
   try {
     const client = getWriteClient()
-    await client.create({
+    const doc = await client.create({
       _type: "contactMessage",
       ...fields,
       submittedAt: new Date().toISOString(),
       handled: false,
+      spam: isSuspectedSpam,
+      emailStatus: "pending",
     })
+    createdId = doc._id
   } catch (err) {
     console.error("[contact]", err)
     return NextResponse.json(
-      { message: "Could not save your message. Please try again or email us directly." },
+      {
+        message:
+          "Could not save your message. Please try again, or email us directly at contact@i4replication.org.",
+      },
       { status: 500 }
     )
   }
 
-  await notifyByEmail(fields)
+  if (isSuspectedSpam) {
+    // Saved for review, but no alert and no reply path exercised.
+    try {
+      const client = getWriteClient()
+      await client.patch(createdId).set({ emailStatus: "not_configured" }).commit()
+    } catch (err) {
+      console.error("[contact] could not record spam status", err)
+    }
+    return NextResponse.json({ success: true })
+  }
+
+  const result = await notifyByEmail(fields)
+
+  try {
+    const client = getWriteClient()
+    await client
+      .patch(createdId)
+      .set({ emailStatus: result.status, emailError: result.error ?? "" })
+      .commit()
+  } catch (err) {
+    // The message itself is safe; only the status stamp failed.
+    console.error("[contact] could not record email status", err)
+  }
 
   return NextResponse.json({ success: true })
 }

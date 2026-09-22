@@ -21,6 +21,16 @@ export default function ContactPage() {
         <div className="max-w-2xl mx-auto">
           <h2 className="mb-6">Send us a message</h2>
           <ContactForm />
+          <p className="mt-6 text-sm text-muted">
+            Prefer email? Write to us directly at{" "}
+            <a
+              href="mailto:contact@i4replication.org"
+              className="text-orange underline underline-offset-2"
+            >
+              contact@i4replication.org
+            </a>
+            .
+          </p>
         </div>
       </Section>
     </>

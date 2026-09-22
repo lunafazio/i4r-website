@@ -21,8 +21,12 @@ export function ContactForm() {
   const [errors, setErrors] = useState<FormErrors>({})
   const [status, setStatus] = useState<Status>("idle")
   const [errorMessage, setErrorMessage] = useState("")
-  // Honeypot: hidden from real users, filled by bots.
-  const [company, setCompany] = useState("")
+  // Honeypot. Deliberately NOT named "company", "organisation", "nickname" or
+  // anything else a browser or password manager recognises — autofill used to
+  // fill the old "company" field for real visitors, which got their message
+  // treated as spam. The server now stores flagged submissions rather than
+  // discarding them, but the field still needs an unguessable name.
+  const [hpCheck, setHpCheck] = useState("")
 
   const validate = (): boolean => {
     const errs: FormErrors = {}
@@ -47,7 +51,7 @@ export function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, company }),
+        body: JSON.stringify({ ...form, hp_check: hpCheck }),
       })
 
       const data = (await res.json().catch(() => ({}))) as {
@@ -59,7 +63,10 @@ export function ContactForm() {
       if (!res.ok) {
         if (data.errors) setErrors(data.errors)
         setStatus("error")
-        setErrorMessage(data.message || "Something went wrong. Please try again.")
+        setErrorMessage(
+          data.message ||
+            "Something went wrong. Please email us directly at contact@i4replication.org."
+        )
         return
       }
 
@@ -67,7 +74,7 @@ export function ContactForm() {
     } catch {
       setStatus("error")
       setErrorMessage(
-        "We couldn't reach the server. Please check your connection and try again."
+        "We couldn't reach the server. Please check your connection and try again, or email us at contact@i4replication.org."
       )
     }
   }
@@ -80,7 +87,14 @@ export function ContactForm() {
     return (
       <div className="bg-orange-light rounded-xl p-8 text-center">
         <h3 className="text-xl text-charcoal mb-2">Thank you!</h3>
-        <p className="text-muted">We&apos;ll get back to you soon.</p>
+        <p className="text-muted">
+          We&apos;ll get back to you soon. If you don&apos;t hear from us within a few days,
+          email{" "}
+          <a href="mailto:contact@i4replication.org" className="underline">
+            contact@i4replication.org
+          </a>
+          .
+        </p>
       </div>
     )
   }
@@ -104,7 +118,7 @@ export function ContactForm() {
       </div>
       <div>
         <label htmlFor="contact-subject" className="block text-sm font-medium text-charcoal mb-1.5 font-[family-name:var(--font-plus-jakarta)]">Subject</label>
-        <input id="contact-subject" name="subject" type="text" value={form.subject} onChange={update("subject")} disabled={sending} aria-invalid={!!errors.subject} className={inputClass} placeholder="What is this about?" />
+        <input id="contact-subject" name="subject" autoComplete="off" type="text" value={form.subject} onChange={update("subject")} disabled={sending} aria-invalid={!!errors.subject} className={inputClass} placeholder="What is this about?" />
         {errors.subject && <p className="text-sm text-red-500 mt-1">{errors.subject}</p>}
       </div>
       <div>
@@ -113,17 +127,20 @@ export function ContactForm() {
         {errors.message && <p className="text-sm text-red-500 mt-1">{errors.message}</p>}
       </div>
 
-      {/* Honeypot — hidden from people, irresistible to bots. */}
-      <div aria-hidden="true" className="absolute left-[-9999px] w-px h-px overflow-hidden">
-        <label htmlFor="contact-company">Company</label>
+      {/* Honeypot — no <label>, no recognisable name, hidden from people and
+          from assistive tech. Bots that fill every input still trip it. */}
+      <div aria-hidden="true" className="absolute left-[-9999px] top-0 w-px h-px overflow-hidden">
         <input
-          id="contact-company"
-          name="company"
+          id="contact-hp-check"
+          name="hp_check"
           type="text"
           tabIndex={-1}
           autoComplete="off"
-          value={company}
-          onChange={(e) => setCompany(e.target.value)}
+          data-lpignore="true"
+          data-1p-ignore="true"
+          data-form-type="other"
+          value={hpCheck}
+          onChange={(e) => setHpCheck(e.target.value)}
         />
       </div>
 
