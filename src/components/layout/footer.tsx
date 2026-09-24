@@ -79,12 +79,6 @@ export function Footer() {
               >
                 YouTube
               </a>
-              <a
-                href="mailto:contact@i4replication.org"
-                className="hover:text-white transition-colors font-[family-name:var(--font-plus-jakarta)]"
-              >
-                contact@i4replication.org
-              </a>
             </div>
           </div>
         </div>

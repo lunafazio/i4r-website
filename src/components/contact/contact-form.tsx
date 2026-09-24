@@ -65,7 +65,7 @@ export function ContactForm() {
         setStatus("error")
         setErrorMessage(
           data.message ||
-            "Something went wrong. Please email us directly at contact@i4replication.org."
+            "Something went wrong and your message was not sent. Please try again in a few minutes."
         )
         return
       }
@@ -74,7 +74,7 @@ export function ContactForm() {
     } catch {
       setStatus("error")
       setErrorMessage(
-        "We couldn't reach the server. Please check your connection and try again, or email us at contact@i4replication.org."
+        "We couldn't reach the server. Please check your connection and try again."
       )
     }
   }
@@ -87,14 +87,7 @@ export function ContactForm() {
     return (
       <div className="bg-orange-light rounded-xl p-8 text-center">
         <h3 className="text-xl text-charcoal mb-2">Thank you!</h3>
-        <p className="text-muted">
-          We&apos;ll get back to you soon. If you don&apos;t hear from us within a few days,
-          email{" "}
-          <a href="mailto:contact@i4replication.org" className="underline">
-            contact@i4replication.org
-          </a>
-          .
-        </p>
+        <p className="text-muted">We&apos;ll get back to you soon.</p>
       </div>
     )
   }
