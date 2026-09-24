@@ -21,7 +21,7 @@ export function Podcast() {
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button
-              href="https://open.spotify.com/show/yourshow"
+              href="https://open.spotify.com/show/1gH9YRve1SpkH8OvaWI0i7"
               variant="primary"
               size="sm"
               external
