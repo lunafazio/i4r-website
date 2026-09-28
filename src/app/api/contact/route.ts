@@ -144,7 +144,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         message:
-          "Could not save your message. Please try again in a few minutes.",
+          "Could not save your message. Please try again, or email us directly at instituteforreplication@gmail.com.",
       },
       { status: 500 }
     )
