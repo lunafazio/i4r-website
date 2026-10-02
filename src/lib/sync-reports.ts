@@ -198,7 +198,8 @@ export function getWriteClient() {
 /**
  * Writes every valid row to Sanity and reports everything it could not do.
  *
- * `createOrReplace` keyed on the row's reportId: the sheet is the source of
+ * `createOrReplace` keyed on the row's reportId -- or, when the row has none,
+ * on whichever document already owns that slug. The sheet is the source of
  * truth, so a correction there reaches the site, and an edit made by hand in
  * Studio is overwritten on the next sync. That is the agreed trade-off -- edit
  * the sheet, not Studio.
@@ -208,6 +209,23 @@ export function getWriteClient() {
  */
 export async function syncReports(rows: SheetRow[], { complete = false } = {}): Promise<SyncResult> {
   const result: SyncResult = { written: 0, skipped: [], unknownJournals: [], rowsMissingId: 0 }
+  if (rows.length === 0) return result
+
+  const client = getWriteClient()
+
+  // Read what is already there BEFORE writing anything. This is load-bearing,
+  // not an optimisation: a row with no reportId (a sheet without the column, or
+  // a row added since the last backfill) falls back to a title-derived id, and
+  // createOrReplace would then mint a *second* copy of every report entered by
+  // hand in Studio -- those carry random uuids no title can ever produce.
+  // Matching on the slug is what prevents that.
+  const existing = await client.fetch<{ _id: string; slug: string | null; title: string }[]>(
+    `*[_type=="replicationReport"]{_id, "slug": slug.current, title}`
+  )
+  const existingIds = new Set(existing.map((d) => d._id))
+  const idBySlug = new Map(
+    existing.filter((d) => d.slug).map((d) => [d.slug as string, d._id] as const)
+  )
 
   const docs: SanityReportDoc[] = []
   const seen = new Map<string, number | undefined>()
@@ -219,25 +237,34 @@ export async function syncReports(rows: SheetRow[], { complete = false } = {}): 
       result.skipped.push(mapped.problem)
       continue
     }
-    // Two rows sharing an id would silently collapse into one document.
+
+    if (mapped.usedFallbackId) {
+      result.rowsMissingId++
+      // The generated id is only correct if it is already this document's id.
+      // Otherwise prefer whichever document owns this slug, however it was made.
+      if (!existingIds.has(mapped.doc._id)) {
+        const owner = idBySlug.get(mapped.doc.slug.current)
+        if (owner) mapped.doc._id = owner
+        // No owner either: genuinely new, so the generated id stands.
+      }
+    }
+
+    // Two rows resolving to one id would silently collapse into one document.
     if (seen.has(mapped.doc._id)) {
       result.skipped.push({
         sheetRow: row.sheetRow,
         title: mapped.doc.title,
-        reason: `reportId ${mapped.doc._id} is already used by row ${seen.get(mapped.doc._id)}`,
+        reason: `resolves to the same report as row ${seen.get(mapped.doc._id)} (${mapped.doc._id})`,
       })
       continue
     }
     seen.set(mapped.doc._id, row.sheetRow)
     if (mapped.unknownJournal) unknown.add(mapped.unknownJournal)
-    if (mapped.usedFallbackId) result.rowsMissingId++
     docs.push(mapped.doc)
   }
 
   result.unknownJournals = [...unknown]
   if (docs.length === 0) return result
-
-  const client = getWriteClient()
 
   for (let i = 0; i < docs.length; i += BATCH_SIZE) {
     const batch = docs.slice(i, i + BATCH_SIZE)
@@ -248,10 +275,9 @@ export async function syncReports(rows: SheetRow[], { complete = false } = {}): 
   }
 
   if (complete) {
-    const existing = await client.fetch<{ _id: string; title: string }[]>(
-      `*[_type=="replicationReport"]{_id, title}`
-    )
-    result.orphans = existing.filter((d) => !seen.has(d._id))
+    result.orphans = existing
+      .filter((d) => !seen.has(d._id))
+      .map((d) => ({ _id: d._id, title: d.title }))
   }
 
   return result
