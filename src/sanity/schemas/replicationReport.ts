@@ -30,6 +30,7 @@ export const replicationReport = defineType({
           "JOP",
           "JPE",
           "Nature Human Behaviour",
+          "Political Analysis",
           "Psychological Science",
           "QJE",
           "Restat",
