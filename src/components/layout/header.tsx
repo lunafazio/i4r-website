@@ -129,11 +129,14 @@ export function Header() {
         pushing it into document flow and doubling the page width on mobile. */}
     <div
       className={cn(
-        "fixed inset-0 bg-white z-40 transition-transform duration-500 ease-in-out lg:hidden",
+        "fixed inset-0 bg-white z-40 overflow-y-auto overscroll-contain transition-transform duration-500 ease-in-out lg:hidden",
         mobileOpen ? "translate-x-0" : "translate-x-full invisible pointer-events-none"
       )}
     >
-      <nav className="h-full flex flex-col justify-center items-center gap-10 px-6">
+      {/* min-h-full + top padding: items start below the sticky header (z-50) and the
+          panel scrolls on short screens. With h-full + justify-center, overflow was
+          split above and below the viewport, hiding the first item ("About"). */}
+      <nav className="min-h-full flex flex-col justify-center items-center gap-6 px-6 pt-28 pb-12">
         {navigation.filter(item => item.label !== "Contact").map((item) => {
           const isActive = pathname === item.href
           return (
@@ -142,7 +145,7 @@ export function Header() {
               href={item.href}
               onClick={() => setMobileOpen(false)}
               className={cn(
-                "text-4xl font-bold transition-all duration-300 font-[family-name:var(--font-fraunces)]",
+                "text-3xl font-bold transition-all duration-300 font-[family-name:var(--font-fraunces)]",
                 isActive ? "text-orange scale-110" : "text-charcoal hover:text-orange hover:scale-105"
               )}
             >
