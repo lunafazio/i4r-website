@@ -15,4 +15,11 @@ export const tools: Tool[] = [
     url: "https://piichecker.org/",
     category: "Detection",
   },
+  {
+    title: "repframe",
+    description:
+      "An R and Stata package for assessing the reproducibility, replicability, and robustness of empirical results. Produces a Reproducibility and Replicability Indicators table and the Robustness Dashboard, for single studies or pooled across many. Also available as an interactive web app.",
+    url: "https://github.com/guntherbensch/repframe",
+    category: "Robustness",
+  },
 ]
