@@ -22,4 +22,11 @@ export const tools: Tool[] = [
     url: "https://github.com/guntherbensch/repframe",
     category: "Robustness",
   },
+  {
+    title: "I4R Forensic System",
+    description:
+      "A Claude Code skill that runs a full Institute for Replication (I4R) reproducibility audit of a published paper and its replication package, and writes the comment for publication",
+    url: "https://github.com/I4Replication/AI-audit-protocol",
+    category: "Detection",
+  },
 ]
