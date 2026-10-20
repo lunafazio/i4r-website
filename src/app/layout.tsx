@@ -23,6 +23,9 @@ export const metadata: Metadata = {
   },
   description:
     "The Institute for Replication improves the credibility of science by systematically reproducing and replicating empirical research.",
+  verification: {
+    google: "xueRefB3QOvOehbMSbs_3Dyconeb3qBNVq8pJoLO--c",
+  },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
