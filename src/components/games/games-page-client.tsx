@@ -55,7 +55,8 @@ export function GamesPageClient({ events }: { events: GameEvent[] }) {
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-3xl">
           {[
             { value: "3,000+", label: "researchers engaged" },
-            { value: "85", label: "games hosted" },
+            // Counts every event already listed under the "Past" tab, so it updates on its own
+            { value: String(past.length), label: "games hosted" },
             { value: "25+", label: "countries hosted" },
           ].map((stat) => (
             <div
