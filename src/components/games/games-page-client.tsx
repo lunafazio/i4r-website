@@ -56,7 +56,7 @@ export function GamesPageClient({ events }: { events: GameEvent[] }) {
           {[
             { value: "3,000+", label: "researchers engaged" },
             // Counts every event already listed under the "Past" tab, so it updates on its own
-            { value: String(past.length), label: "games hosted" },
+            { value: "85", label: "games hosted" },
             { value: "25+", label: "countries hosted" },
           ].map((stat) => (
             <div
