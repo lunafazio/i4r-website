@@ -1,6 +1,15 @@
 import { ReplicationReport } from "@/types"
 
-export function ReportRow({ report }: { report: ReplicationReport }) {
+export function ReportRow({
+  report,
+  onKeywordClick,
+}: {
+  report: ReplicationReport
+  /** When given, keywords are buttons that search for themselves. */
+  onKeywordClick?: (keyword: string) => void
+}) {
+  const keywords = report.keywords ?? []
+
   return (
     <div className="flex items-start gap-4 py-4 border-b border-border last:border-b-0">
       {report.journal && (
@@ -24,6 +33,28 @@ export function ReportRow({ report }: { report: ReplicationReport }) {
           )}
         </h3>
         {report.status && <p className="text-sm text-muted mt-1">{report.status}</p>}
+        {keywords.length > 0 && (
+          <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Keywords">
+            {keywords.map((k) => (
+              <li key={k}>
+                {onKeywordClick ? (
+                  <button
+                    type="button"
+                    onClick={() => onKeywordClick(k)}
+                    title={`Show reports tagged "${k}"`}
+                    className="text-xs text-muted bg-cream px-2 py-0.5 rounded hover:text-orange transition-colors cursor-pointer font-[family-name:var(--font-plus-jakarta)]"
+                  >
+                    {k}
+                  </button>
+                ) : (
+                  <span className="text-xs text-muted bg-cream px-2 py-0.5 rounded font-[family-name:var(--font-plus-jakarta)]">
+                    {k}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
       {report.reportUrl && (
         <a

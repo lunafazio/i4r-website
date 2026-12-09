@@ -47,6 +47,11 @@ export interface SheetRow {
   title: string
   replicationStatus: string
   link: string
+  /** The sheet's `keywords` column: terms separated by ";" (or ","). Absent
+   *  (undefined) when the sender predates the column -- an older Apps Script, or
+   *  a sheet without it. Absent means "keep what Sanity already has", which is
+   *  different from an empty cell, which clears the keywords. */
+  keywords?: string
 }
 
 interface SanityReportDoc {
@@ -56,6 +61,9 @@ interface SanityReportDoc {
   slug: { _type: "slug"; current: string }
   journal: string | null
   status: string | null
+  /** The meta-paper or project the report belongs to, from `replicationStatus`. */
+  project: string | null
+  keywords: string[]
   reportUrl: string | null
 }
 
@@ -164,6 +172,12 @@ export function mapSheetRowToSanityDoc(row: SheetRow): Mapped {
   // `status` printed those labels under every title on /reports.
   const status = "Completed"
 
+  // That column is still what the project filter on /reports is built from, so
+  // it is kept as `project`. A bare "completed" is a leftover completion state,
+  // not a project, and would otherwise show up as a project in the filter.
+  const rawProject = (row.replicationStatus ?? "").trim()
+  const project = rawProject && rawProject.toLowerCase() !== "completed" ? rawProject : null
+
   return {
     ok: true,
     unknownJournal,
@@ -175,9 +189,26 @@ export function mapSheetRowToSanityDoc(row: SheetRow): Mapped {
       slug: { _type: "slug", current: slug },
       journal,
       status,
+      project,
+      keywords: parseKeywords(row.keywords),
       reportUrl,
     },
   }
+}
+
+/** "minimum wage; employment, Labor " -> ["minimum wage", "employment", "Labor"].
+ *  Both separators are accepted because people will type either. Duplicates are
+ *  dropped ignoring case; the first spelling wins. */
+export function parseKeywords(raw: string | undefined): string[] {
+  const out: string[] = []
+  const seen = new Set<string>()
+  for (const part of (raw ?? "").split(/[;,]/)) {
+    const k = part.trim().replace(/\s+/g, " ")
+    if (!k || seen.has(k.toLowerCase())) continue
+    seen.add(k.toLowerCase())
+    out.push(k)
+  }
+  return out
 }
 
 // ── Sanity Client ────────────────────────────────────────────────────────────
@@ -219,10 +250,14 @@ export async function syncReports(rows: SheetRow[], { complete = false } = {}): 
   // createOrReplace would then mint a *second* copy of every report entered by
   // hand in Studio -- those carry random uuids no title can ever produce.
   // Matching on the slug is what prevents that.
-  const existing = await client.fetch<{ _id: string; slug: string | null; title: string }[]>(
-    `*[_type=="replicationReport"]{_id, "slug": slug.current, title}`
-  )
+  const existing = await client.fetch<
+    { _id: string; slug: string | null; title: string; keywords: string[] | null }[]
+  >(`*[_type=="replicationReport"]{_id, "slug": slug.current, title, keywords}`)
   const existingIds = new Set(existing.map((d) => d._id))
+  // createOrReplace overwrites the whole document, so a sender that does not
+  // know about keywords (an Apps Script pasted before the column existed) would
+  // wipe them on every publish. Such rows carry over what is already stored.
+  const keywordsById = new Map(existing.map((d) => [d._id, d.keywords ?? []] as const))
   const idBySlug = new Map(
     existing.filter((d) => d.slug).map((d) => [d.slug as string, d._id] as const)
   )
@@ -258,6 +293,10 @@ export async function syncReports(rows: SheetRow[], { complete = false } = {}): 
       })
       continue
     }
+    if (row.keywords === undefined) {
+      mapped.doc.keywords = keywordsById.get(mapped.doc._id) ?? []
+    }
+
     seen.set(mapped.doc._id, row.sheetRow)
     if (mapped.unknownJournal) unknown.add(mapped.unknownJournal)
     docs.push(mapped.doc)
@@ -317,6 +356,7 @@ export async function fetchAllSheetRows(): Promise<SheetRow[]> {
   const iTitle = col("title")
   const iStatus = col("replicationstatus")
   const iLink = col("link")
+  const iKeywords = col("keywords")
 
   if (iTitle === -1) throw new Error(`The sheet has no "title" column. Found: ${headers.join(", ")}`)
 
@@ -329,6 +369,7 @@ export async function fetchAllSheetRows(): Promise<SheetRow[]> {
       title: (r[iTitle] ?? "").trim(),
       replicationStatus: iStatus === -1 ? "" : (r[iStatus] ?? "").trim(),
       link: iLink === -1 ? "" : (r[iLink] ?? "").trim(),
+      keywords: iKeywords === -1 ? undefined : (r[iKeywords] ?? "").trim(),
     }))
     .filter((r) => r.title !== "")
 }
