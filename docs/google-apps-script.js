@@ -227,6 +227,7 @@ function headerIndexes_(sheet) {
     title: headers.indexOf("title"),
     status: headers.indexOf("replicationstatus"),
     link: headers.indexOf("link"),
+    keywords: headers.indexOf("keywords"),
   }
 }
 
@@ -249,14 +250,18 @@ function readRows_(sheet) {
   for (var i = 0; i < values.length; i++) {
     var title = String(values[i][idx.title] || "").trim()
     if (!title) continue
-    out.push({
+    var row = {
       sheetRow: i + 2,
       reportId: idx.reportId === -1 ? "" : String(values[i][idx.reportId] || "").trim(),
       series: String(values[i][idx.series] || "").trim(),
       title: title,
       replicationStatus: idx.status === -1 ? "" : String(values[i][idx.status] || "").trim(),
       link: idx.link === -1 ? "" : String(values[i][idx.link] || "").trim(),
-    })
+    }
+    // Only sent when the sheet has a keywords column. Leaving the field out tells
+    // the site to keep the keywords it already has; an empty string clears them.
+    if (idx.keywords !== -1) row.keywords = String(values[i][idx.keywords] || "").trim()
+    out.push(row)
   }
   return out
 }
@@ -362,7 +367,9 @@ function fetchLiveReports_() {
 function hashRows_(rows) {
   var s = rows
     .map(function (r) {
-      return [r.reportId, r.series, r.title, r.link].join("\u0001")
+      // Every field the site stores. A field left out here means an edit to it
+      // alone looks like "no change" and is never published by onSheetChange.
+      return [r.reportId, r.series, r.title, r.replicationStatus, r.link, r.keywords || ""].join("\u0001")
     })
     .join("\u0002")
   var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, s)

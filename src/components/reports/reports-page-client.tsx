@@ -4,6 +4,7 @@ import { useState, useMemo } from "react"
 import { Section } from "@/components/layout/section"
 import { ReportFilters } from "@/components/reports/report-filters"
 import { ReportRow } from "@/components/reports/report-row"
+import { filterReports, searchableText, type ReportSort } from "@/lib/report-search"
 import { ReplicationReport } from "@/types"
 
 const PER_PAGE = 12
@@ -11,35 +12,40 @@ const PER_PAGE = 12
 export function ReportsPageClient({ reports }: { reports: ReplicationReport[] }) {
   const [search, setSearch] = useState("")
   const [selectedJournals, setSelectedJournals] = useState<string[]>([])
+  const [selectedProjects, setSelectedProjects] = useState<string[]>([])
+  const [sort, setSort] = useState<ReportSort>("title")
   const [visibleCount, setVisibleCount] = useState(PER_PAGE)
+
+  // Normalised once, not on every keystroke.
+  const indexed = useMemo(() => reports.map((report) => ({ report, text: searchableText(report) })), [reports])
 
   const journals = useMemo(() => {
     const set = new Set(reports.map((r) => r.journal).filter(Boolean))
     return Array.from(set).sort()
   }, [reports])
 
-  const filtered = useMemo(() => {
-    let result = reports
-    if (selectedJournals.length > 0) {
-      result = result.filter((r) => selectedJournals.includes(r.journal))
-    }
-    if (search.trim()) {
-      const q = search.toLowerCase()
-      result = result.filter((r) => r.title.toLowerCase().includes(q))
-    }
-    return result
-  }, [search, selectedJournals, reports])
+  const projects = useMemo(() => {
+    const set = new Set(reports.map((r) => r.project).filter((p): p is string => Boolean(p)))
+    return Array.from(set).sort()
+  }, [reports])
+
+  const filtered = useMemo(
+    () =>
+      filterReports(indexed, {
+        search,
+        journals: selectedJournals,
+        projects: selectedProjects,
+        sort,
+      }),
+    [indexed, search, selectedJournals, selectedProjects, sort]
+  )
 
   const displayed = filtered.slice(0, visibleCount)
   const hasMore = visibleCount < filtered.length
 
-  const handleSearch = (value: string) => {
-    setSearch(value)
-    setVisibleCount(PER_PAGE)
-  }
-
-  const handleJournals = (value: string[]) => {
-    setSelectedJournals(value)
+  // Any change to what is shown starts the list again from the top.
+  const reset = <T,>(set: (v: T) => void) => (value: T) => {
+    set(value)
     setVisibleCount(PER_PAGE)
   }
 
@@ -56,17 +62,22 @@ export function ReportsPageClient({ reports }: { reports: ReplicationReport[] })
       <Section>
         <ReportFilters
           search={search}
-          onSearchChange={handleSearch}
+          onSearchChange={reset(setSearch)}
           selectedJournals={selectedJournals}
-          onJournalsChange={handleJournals}
+          onJournalsChange={reset(setSelectedJournals)}
           journals={journals}
+          selectedProjects={selectedProjects}
+          onProjectsChange={reset(setSelectedProjects)}
+          projects={projects}
+          sort={sort}
+          onSortChange={reset(setSort)}
           resultCount={filtered.length}
           totalCount={reports.length}
         />
 
         <div className="mt-8">
           {displayed.map((report) => (
-            <ReportRow key={report.slug.current} report={report} />
+            <ReportRow key={report.slug.current} report={report} onKeywordClick={reset(setSearch)} />
           ))}
         </div>
 

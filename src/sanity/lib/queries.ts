@@ -92,6 +92,8 @@ export const ALL_REPORTS = groq`
     slug,
     journal,
     status,
+    project,
+    "keywords": coalesce(keywords, []),
     reportUrl
   }
 `

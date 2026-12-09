@@ -50,6 +50,9 @@ export interface ReplicationReport {
   slug: { current: string }
   journal: string
   status: string
+  /** Meta-paper or project (the sheet's replicationStatus column), if any. */
+  project?: string | null
+  keywords?: string[]
   reportUrl: string
 }
 
