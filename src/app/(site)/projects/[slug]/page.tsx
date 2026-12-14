@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { sanityFetch } from "@/sanity/lib/client"
 import { PROJECT_BY_SLUG, PROJECT_SLUGS } from "@/sanity/lib/queries"
 import { formatDate } from "@/lib/utils"
+import { sanityShareImageUrl, shareMetadata } from "@/lib/metadata"
 
 interface Project {
   slug: { current: string }
@@ -18,6 +19,7 @@ interface Project {
   status?: "ongoing" | "completed"
   excerpt: string
   featuredImage?: string
+  featuredImageDimensions?: { width: number; height: number; aspectRatio: number }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   body?: any[]
 }
@@ -42,7 +44,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     tags: ["project"],
   })
   if (!project) return {}
-  return { title: project.title, description: project.excerpt }
+  return {
+    title: project.title,
+    description: project.excerpt,
+    alternates: { canonical: `/projects/${slug}` },
+    ...shareMetadata({
+      title: project.title,
+      description: project.excerpt,
+      image: project.featuredImage ? sanityShareImageUrl(project.featuredImage, project.featuredImageDimensions?.aspectRatio) : undefined,
+    }),
+  }
 }
 
 export default async function ProjectPage({ params }: Props) {

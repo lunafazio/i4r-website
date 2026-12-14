@@ -121,6 +121,7 @@ export const PROJECT_BY_SLUG = groq`
     status,
     excerpt,
     "featuredImage": featuredImage.asset->url,
+    "featuredImageDimensions": featuredImage.asset->metadata.dimensions,
     body
   }
 `

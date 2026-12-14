@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { sanityFetch, urlForImage } from "@/sanity/lib/client"
 import { POST_BY_SLUG, POST_SLUGS } from "@/sanity/lib/queries"
 import { formatDate } from "@/lib/utils"
+import { sanityShareImageUrl, shareMetadata } from "@/lib/metadata"
 
 // Word/WordPress footnote anchors come in pairs: a forward ref (#_ftnN) in the
 // body and a back-ref (#_ftnrefN) in the footnote definition. Portable Text
@@ -130,7 +131,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     tags: ["blogPost"],
   })
   if (!post) return {}
-  return { title: post.title, description: post.excerpt }
+  return {
+    title: post.title,
+    description: post.excerpt,
+    alternates: { canonical: `/blog/${slug}` },
+    ...shareMetadata({
+      title: post.title,
+      description: post.excerpt,
+      type: "article",
+      publishedTime: post.date,
+      image: post.featuredImage
+        ? sanityShareImageUrl(post.featuredImage, post.featuredImageDimensions?.aspectRatio)
+        : undefined,
+    }),
+  }
 }
 
 export default async function BlogPostPage({ params }: Props) {
